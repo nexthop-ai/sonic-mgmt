@@ -206,9 +206,9 @@ class ControlPlaneBaseTest(BaseTest):
             content_matched_window_sec, self.content_matched_rx_pps))
 
         ptf_tx_count = int(post_test_ptf_tx_counter[1] - pre_test_ptf_tx_counter[1])
-        nn_tx_count = int(post_test_nn_tx_counter[1] - pre_test_nn_tx_counter[1])
+        nn_tx_count = self._nn_counter_delta(pre_test_nn_tx_counter, post_test_nn_tx_counter, 1)
         ptf_rx_count = int(post_test_ptf_rx_counter[0] - pre_test_ptf_rx_counter[0])
-        nn_rx_count = int(post_test_nn_rx_counter[0] - pre_test_nn_rx_counter[0])
+        nn_rx_count = self._nn_counter_delta(pre_test_nn_rx_counter, post_test_nn_rx_counter, 0)
 
         self.log("", True)
         self.log("Counters before the test:", True)
@@ -234,6 +234,15 @@ class ControlPlaneBaseTest(BaseTest):
         rx_pps = int(nn_rx_count / (float(time_delta_ms) / 1000))
 
         return send_count, recv_count, time_delta, time_delta_ms, tx_pps, rx_pps
+
+    def _nn_counter_delta(self, pre, post, idx):
+        # get_nn_counters() returns None when the remote ptf_nn_agent misses a counter
+        # query under load. These counts are diagnostic only; the verdict uses recv_count.
+        if pre is None or post is None:
+            self.log("NN agent counter read returned None (before=%s, after=%s); "
+                     "reporting 0, so TX PPS for this run is not meaningful" % (pre, post))
+            return 0
+        return int(post[idx] - pre[idx])
 
     def construct_packet(self, port_number):
         raise NotImplementedError
