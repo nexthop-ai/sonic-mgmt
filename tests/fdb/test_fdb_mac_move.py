@@ -305,8 +305,110 @@ def _select_two_vlan_member_ptf_ports(conf_facts, ptfhost, mg_facts):
     return ptf_a, ptf_b, vlan_id, iface_a, iface_b, dut_a, dut_b
 
 
+<<<<<<< HEAD
 def _start_storm_sender(ptfhost, iface_a, iface_b, router_mac, vlan_tag=None,
                         pps=STORM_PPS, side_dwell=0.0):
+=======
+def _port_l3_addresses(conf_facts, port):
+    """Configured IP prefixes on ``port`` per the INTERFACE table; ``[]`` for a
+    port that carries no L3 address."""
+    return [k for k in (conf_facts.get('INTERFACE', {}).get(port) or {}) if '/' in k]
+
+
+def _running_port_mtu(duthost, port):
+    # Running CONFIG_DB, not persistent: `config vlan member add` checks the former.
+    out = duthost.shell("sonic-db-cli CONFIG_DB HGET 'PORT|{}' mtu".format(port))['stdout'].strip()
+    return int(out) if out else DEFAULT_VLAN_MTU
+
+
+def _match_vlan_mtu_to_ports(duthost, vlan_id, dut_ports):
+    """Lower ``vlan_id``'s mtu to its smallest member's, since a member's mtu may
+    not be below its VLAN's (9100 when unset). MACsec beds run ports at 9068."""
+    mtu = min(_running_port_mtu(duthost, port) for port in dut_ports)
+    if mtu >= DEFAULT_VLAN_MTU:
+        return
+    tmpfile = generate_tmpfile(duthost)
+    try:
+        output = apply_patch(duthost, json_data=[{
+            "op": "add",
+            "path": "/VLAN/Vlan{}/mtu".format(vlan_id),
+            "value": str(mtu),
+        }], dest_file=tmpfile)
+        expect_op_success(duthost, output)
+    finally:
+        delete_tmpfile(duthost, tmpfile)
+
+
+def _provision_l2_storm_ports(duthost, conf_facts, vlan_id, dut_ports):
+    """Create ``vlan_id`` and make every port in ``dut_ports`` a tagged member.
+
+    A port is pulled out of its PortChannel and stripped of its L3 addresses
+    first - it cannot be a LAG member or routed and a VLAN member at the same
+    time. Returns ``(removed_ips, removed_lag_members)``: the ``(port, prefix)``
+    and ``(portchannel, port)`` pairs that were undone, to be handed back to
+    :func:`_restore_storm_ports`.
+    """
+    lag_of_port = {}
+    for pc, pc_cfg in (conf_facts.get('PORTCHANNEL') or {}).items():
+        for member in pc_cfg.get('members', []):
+            lag_of_port[member] = pc
+    removed_lag_members = []
+    removed_ips = []
+    try:
+        for port in dut_ports:
+            pc = lag_of_port.get(port)
+            if pc:
+                duthost.shell("config portchannel member del {} {}".format(pc, port))
+                removed_lag_members.append((pc, port))
+        for port in dut_ports:
+            for prefix in _port_l3_addresses(conf_facts, port):
+                duthost.shell("config interface ip remove {} {}".format(port, prefix))
+                removed_ips.append((port, prefix))
+        duthost.shell("config vlan add {}".format(vlan_id))
+        _match_vlan_mtu_to_ports(duthost, vlan_id, dut_ports)
+        for port in dut_ports:
+            # `config vlan member add` adds as tagged by default (omit -u).
+            duthost.shell("config vlan member add {} {}".format(vlan_id, port))
+        time.sleep(STORM_L2_CONFIG_SETTLE_SECONDS)
+        return removed_ips, removed_lag_members
+    except Exception:
+        # A later step failed after some members/IPs were already removed.
+        # Unwind with whatever we recorded so the DUT is not left with a
+        # half-empty PortChannel; then re-raise so the test still fails.
+        _restore_storm_ports(duthost, vlan_id, dut_ports, removed_ips,
+                             removed_lag_members)
+        raise
+
+
+def _restore_storm_ports(duthost, vlan_id, dut_ports, removed_ips, removed_lag_members=()):
+    """Undo :func:`_provision_l2_storm_ports`: drop the VLAN, then put back any
+    L3 addresses and LAG memberships that were removed."""
+    # Flush the FDB and let it drain before dropping the membership, so the
+    # teardown is not competing with a 12k-entry FDB still being aged out.
+    duthost.shell("sonic-clear fdb all", module_ignore_errors=True)
+    if not wait_until(STORM_FDB_FLUSH_TIMEOUT, 2, 0,
+                      lambda: get_fdb_dynamic_mac_count(duthost) == 0):
+        logger.warning("Dynamic FDB entries still present %ds after flush",
+                       STORM_FDB_FLUSH_TIMEOUT)
+    time.sleep(STORM_FDB_FLUSH_SETTLE_SECONDS)
+    for port in dut_ports:
+        duthost.shell("config vlan member del {} {}".format(vlan_id, port),
+                      module_ignore_errors=True)
+    duthost.shell("config vlan del {}".format(vlan_id),
+                  module_ignore_errors=True)
+    for port, prefix in removed_ips:
+        duthost.shell("config interface ip add {} {}".format(port, prefix),
+                      module_ignore_errors=True)
+    # LAG membership last: the member must be back in the PortChannel before
+    # the PortChannel's own L3 address means anything.
+    for pc, port in removed_lag_members:
+        duthost.shell("config portchannel member add {} {}".format(pc, port),
+                      module_ignore_errors=True)
+
+
+def _start_storm_sender(ptfhost, ifaces, router_mac, vlan_tag=None, pps=None,
+                        num_macs=STORM_NUM_MACS, mac_base=STORM_MAC_BASE):
+>>>>>>> 4289b84f8 (NOS-25481: [fdb] Add MAC-move vs route churn stress test (#5683))
     """Copy the storm script to ptfhost and launch it in background. Returns the pid.
 
     If ``vlan_tag`` is provided, frames are 802.1Q-tagged with that VID.
@@ -325,9 +427,15 @@ def _start_storm_sender(ptfhost, iface_a, iface_b, router_mac, vlan_tag=None,
         "--num-macs {n} --mac-base {base} --report-interval {ri} --pps {pps} "
         "--side-dwell {side_dwell} {vlan}> {log} 2>&1 & echo $!"
     ).format(
+<<<<<<< HEAD
         script=STORM_SENDER_REMOTE_PATH, ia=iface_a, ib=iface_b, rmac=router_mac,
         n=STORM_NUM_MACS, base=STORM_MAC_BASE, ri=STORM_REPORT_INTERVAL,
         vlan=vlan_arg, pps=pps, side_dwell=side_dwell,
+=======
+        script=STORM_SENDER_REMOTE_PATH, ifaces=",".join(ifaces), rmac=router_mac,
+        n=num_macs, base=mac_base, ri=STORM_REPORT_INTERVAL,
+        vlan=vlan_arg, pps=pps,
+>>>>>>> 4289b84f8 (NOS-25481: [fdb] Add MAC-move vs route churn stress test (#5683))
         log=STORM_SENDER_LOG,
     )
     res = ptfhost.shell(cmd)
