@@ -1440,6 +1440,10 @@ def test_turn_off_psu_and_check_psu_info(duthosts, enum_supervisor_dut_hostname,
     logging.info("Turning all outlets on before test")
     turn_on_all_outlets(pdu_controller)
 
+    pytest_require(
+        wait_until(30, 5, 0, lambda: _get_healthy_psu_num(duthost) >= 2),
+        "At least 2 healthy PSUs required to power one off without powering off the DUT")
+
     psu_to_pdus = get_grouped_pdus_by_psu(pdu_controller)
     try:
         logging.info("Turning off PDUs connected to a random PSU")
@@ -1465,6 +1469,12 @@ def test_turn_off_psu_and_check_psu_info(duthosts, enum_supervisor_dut_hostname,
 
     finally:
         turn_on_all_outlets(pdu_controller)
+
+
+def _get_healthy_psu_num(duthost):
+    keys = redis_get_keys_all_asics(duthost, STATE_DB, PSU_KEY_TEMPLATE.format('*'))
+    psu_infos = [redis_hgetall_all_asics(duthost, STATE_DB, key) for key in keys]
+    return sum(info.get('presence') == 'true' and info.get('status') == 'true' for info in psu_infos)
 
 
 def _check_psu_status_after_power_off(duthost, localhost, creds_all_duts):
