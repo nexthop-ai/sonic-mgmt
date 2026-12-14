@@ -223,7 +223,10 @@ def resolve_arp(duthost, ptfhost, test_ports_info, vlan, ip_version):
                     ptfhost.command(f"ifconfig {ptf_port} {unique_ip} netmask "
                                     f"{ipaddress.IPv4Network(f'0.0.0.0/{prefix}').netmask}")
                 else:
-                    ptfhost.command(f"ip -6 addr add {unique_ip}/{prefix} dev {ptf_port}")
+                    # 'replace' rather than 'add': resolve_arp runs once per parameterization, and
+                    # the PTF port keeps addresses from an earlier IPv6 variant, so 'add' fails with
+                    # "RTNETLINK answers: File exists" on the second one.
+                    ptfhost.command(f"ip -6 addr replace {unique_ip}/{prefix} dev {ptf_port}")
                 idx += 1
 
         # Resolve ARP/NDP after all IPs are configured so each arping gets a single response
@@ -245,7 +248,8 @@ def resolve_arp(duthost, ptfhost, test_ports_info, vlan, ip_version):
                     ptfhost.command(f"ifconfig {ptf_port} {neighbor_ip}")
                     duthost.command(f"docker exec -i swss arping {neighbor_ip} -c 5")
                 else:
-                    ptfhost.command(f"ip -6 addr add {neighbor_ip}/{vlan['prefix']} dev {ptf_port}")
+                    # See the 'replace' comment above.
+                    ptfhost.command(f"ip -6 addr replace {neighbor_ip}/{vlan['prefix']} dev {ptf_port}")
                     duthost.command(f"docker exec -i swss ping -6 -c 5 {neighbor_ip}")
                 break
 
