@@ -548,11 +548,18 @@ def get_port_alias_to_name_map(hwsku, asic_name=None):
                 else:
                     port_alias_to_name_map["etp%da" % i] = "Ethernet%d" % (i * 8)
                     port_alias_to_name_map["etp%db" % i] = "Ethernet%d" % (i * 8 + 4)
+<<<<<<< HEAD
         elif hwsku in ["Cisco-8122-O64", "Cisco-8122-O64S2", "Cisco-8223-P64S2", "Cisco-8223L-P64S2",
                        "Cisco-8122-64x800G", "Cisco-8133-M64-S2"]:
             for i in range(0, 64):
                 port_alias_to_name_map["etp%d" % i] = "Ethernet%d" % (i * 8)
         elif hwsku in ["Cisco-8122-O128", "Cisco-8122-O128S2", "Cisco-N9164E-NS4-O", "Cisco-8122X-O128S2"]:
+=======
+        elif hwsku in ["Cisco-8122-O64", "Cisco-8122-O64S2", "Cisco-8223-P64S2", "Cisco-8223L-P64S2"]:
+            for i in range(0, 64):
+                port_alias_to_name_map["etp%d" % i] = "Ethernet%d" % (i * 8)
+        elif hwsku in ["Cisco-8122-O128", "Cisco-8122-O128S2"]:
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
             for i in range(0, 64):
                 port_alias_to_name_map["etp%da" % i] = "Ethernet%d" % (i * 4 * 2)
                 port_alias_to_name_map["etp%db" % i] = "Ethernet%d" % ((i * 4 * 2) + 4)

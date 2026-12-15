@@ -7,7 +7,6 @@ sensor checks in the host STATE_DB.
 """
 import json
 import logging
-import re
 
 import pytest
 

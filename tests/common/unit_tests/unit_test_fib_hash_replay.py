@@ -78,6 +78,12 @@ def packet_runner(tmp_path):
             "dst_ip_range": "9.0.0.0,9.255.255.255" if ipver == "ipv4" else "20d0:a800:0:1::,20d0:ffff:0:1::ffff",
             "ipver": ipver, "is_v6_topo": v6_outer, "topo_name": "t1", "topo_type": "t1",
             "balancing_test_times": 2, "hash_seed": seed, "hash_debug": debug,
+<<<<<<< HEAD
+=======
+            # Our IPinIPHashTest checks balancing only when the platform supports inner-header
+            # ECMP hashing; enable it so the balancing assertion upstream relies on runs.
+            "ecmp_inner_header_hash_supported": True,
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         }
         namespace["test_params_get"] = lambda: params
         dataplane = SimpleNamespace(
@@ -325,6 +331,11 @@ def test_pytest_entry_forwards_replay_parameters_to_ptf(test_name):
         "fib_info_files_per_function": Mock(return_value=["fib"]), "ptf_test_port_map_active_active": Mock(),
         "ptf_runner": Mock(), "pytest_require": Mock(),
         "skip_if_no_ecmp_to_hash_over": Mock(),
+<<<<<<< HEAD
+=======
+        # Nexthop FIB-coverage checks (NOS-6837, NOS-6945) that test_fib.py runs before PTF.
+        "assert_fib_covers_dst_ip_range": Mock(), "assert_fib_covers_outer_dst_ip": Mock(),
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         "SRC_IP_RANGE": ["8.0.0.0", "8.255.255.255"], "DST_IP_RANGE": ["9.0.0.0", "9.255.255.255"],
         "VLANIDS": [], "PTF_QLEN": 20000,
     }

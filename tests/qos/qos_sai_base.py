@@ -50,6 +50,7 @@ class QosBase:
     Common APIs
     """
     SUPPORTED_T0_TOPOS = [
+<<<<<<< HEAD
         "t0", "t0-56", "t0-56-po2vlan", "t0-64", "t0-116", "t0-118", "t0-35", "t0-d18u8s4", "dualtor-56", "dualtor-64",
         "dualtor-120", "dualtor", "dualtor-64-breakout", "dualtor-aa", "dualtor-aa-56", "dualtor-aa-64-breakout",
         "dualtor-aa-72",
@@ -57,6 +58,16 @@ class QosBase:
         "t0-standalone-128", "t0-standalone-256", "t0-28", "t0-isolated-d16u16s1", "t0-isolated-d16u16s2",
         "t0-isolated-d96u32s2",  "t0-isolated-d32u32s2", "t0-isolated-d32u32s2-mix",
         "t0-88-o8c80", "t0-f2-d40u8", "t0-f2-d40u8-32", "t0-f2-d40u8-po2vlan"
+=======
+        "t0", "t0-8", "t0-16", "t0-56", "t0-56-po2vlan", "t0-64", "t0-116", "t0-118", "t0-35", "t0-d18u8s4",
+        "dualtor-56", "dualtor-64", "dualtor-120", "dualtor", "dualtor-64-breakout", "dualtor-aa", "dualtor-aa-56",
+        "dualtor-aa-64-breakout", "dualtor-aa-72",
+        "t0-120", "t0-80", "t0-backend", "t0-56-o8v48", "t0-8-lag", "t0-standalone-32",
+        "t0-standalone-64", "t0-standalone-128", "t0-standalone-256", "t0-28", "t0-isolated-d16u16s1",
+        "t0-isolated-d16u16s2", "t0-isolated-d96u32s2", "t0-isolated-d32u32s2", "t0-isolated-d32u32s2-mix",
+        "t0-88-o8c80", "t0-f2-d40u8",
+        "t0-f2-d40u8-po2vlan"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     ]
     SUPPORTED_T1_TOPOS = ["t1", "t1-lag", "t1-64-lag", "t1-56-lag", "t1-backend", "t1-28-lag", "t1-32-lag", "t1-48-lag",
                           "t1-f2-d10u8", "t1-f2-d10u8-32", "t1-isolated-d32u1s2",
@@ -1938,6 +1949,193 @@ class QosSaiBase(QosBase):
                 except Exception as e:
                     cleanup_errors.append(
                         "failed to restore and save mux auto mode on {}: {}".format(
+                            tor_host.hostname, e))
+            for tor_host in tor_hosts:
+                try:
+                    start_linkmgrd(tor_host)
+                except Exception as e:
+                    cleanup_errors.append(
+                        "failed to start linkmgrd on {}: {}".format(
+                            tor_host.hostname, e))
+
+            if not cleanup_errors:
+                try:
+                    if not wait_until(120, 10, 10, mux_status_recovered):
+                        raise RuntimeError('mux status did not recover after QoS tests')
+                except Exception as e:
+                    cleanup_errors.append(str(e))
+
+            if cleanup_errors:
+                raise RuntimeError("Dual-ToR QoS cleanup failed: {}".format(
+                    "; ".join(cleanup_errors)))
+
+            logger.info('Restored automatic mux control after dual-ToR QoS tests')
+
+    @pytest.fixture(scope='class')
+    def freeze_mux_for_qos(
+        self, duthosts, get_mux_status, tbinfo, upper_tor_host, lower_tor_host,  # noqa: F811
+        toggle_all_simulator_ports, active_active_ports, active_standby_ports,  # noqa: F811
+        mux_status_from_nic_simulator, nic_simulator_info  # noqa: F811
+    ):
+        """Keep dual-ToR mux ports stable during QoS tests.
+
+        Keep server traffic on the lower ToR and stop mux heartbeats while QoS
+        counters are measured. Restore automatic mux control after the tests.
+        """
+        is_dualtor = 'dualtor' in tbinfo['topo']['name']
+        if not is_dualtor:
+            yield
+            return
+
+        tor_hosts = (lower_tor_host, upper_tor_host)
+        mux_ports = set(active_standby_ports) | set(active_active_ports)
+        removed_session_ports = {tor_host.hostname: set() for tor_host in tor_hosts}
+        has_nic_simulator = nic_simulator_info[0] is not None
+        if active_active_ports and not has_nic_simulator:
+            logger.info('No NIC simulator on %s; verify active-active mux state on both ToRs',
+                        tbinfo['topo']['name'])
+
+        def linkmgrd_running(tor_host):
+            status = tor_host.shell(
+                'docker exec mux supervisorctl status linkmgrd',
+                module_ignore_errors=True)['stdout']
+            return 'RUNNING' in status
+
+        def start_linkmgrd(tor_host):
+            if not linkmgrd_running(tor_host):
+                tor_host.shell('docker exec mux supervisorctl start linkmgrd')
+            if not wait_until(30, 5, 0, linkmgrd_running, tor_host):
+                raise RuntimeError('linkmgrd did not start on {}'.format(tor_host.hostname))
+
+        def icmp_session_keys(tor_host, db):
+            keys = tor_host.shell(
+                "sonic-db-cli {} KEYS 'ICMP_ECHO_SESSION_TABLE:*'".format(db)
+            )['stdout_lines']
+            return [key.strip() for key in keys if key.strip()]
+
+        def mux_icmp_session_keys(tor_host, db):
+            # The ICMP offload key is table:vrf:interface:guid:type. Remove
+            # only sessions belonging to this testbed's mux interfaces.
+            return [key for key in icmp_session_keys(tor_host, db)
+                    if len(key.split(':')) == 5 and key.split(':')[2] in mux_ports]
+
+        def remove_mux_icmp_sessions(tor_host):
+            session_keys = mux_icmp_session_keys(tor_host, 'APPL_DB')
+            removed_session_ports[tor_host.hostname] = {
+                key.split(':')[2] for key in session_keys}
+            for key in session_keys:
+                # ProducerStateTable publishes a delete to icmporch. A plain
+                # Redis DEL would not reliably remove the ASIC session.
+                session_key = key.split(':', 1)[1]
+                script = ("import sys; "
+                          "from swsscommon.swsscommon import APPL_DB, DBConnector, ProducerStateTable; "
+                          "ProducerStateTable(DBConnector(APPL_DB, '/var/run/redis/redis.sock', True), "
+                          "'ICMP_ECHO_SESSION_TABLE')._del(sys.argv[1])")
+                tor_host.shell('docker exec swss python3 -c {} {}'.format(
+                    shlex.quote(script), shlex.quote(session_key)))
+            pytest_assert(
+                wait_until(30, 2, 0,
+                           lambda: not mux_icmp_session_keys(tor_host, 'APPL_DB')
+                           and not mux_icmp_session_keys(tor_host, 'STATE_DB')),
+                'ICMP offload sessions remain on {}'.format(tor_host.hostname))
+
+        def active_active_tor_status(tor_host, expected):
+            status = json.loads(tor_host.shell('show muxcable status --json')['stdout'])['MUX_CABLE']
+            return all(status.get(port, {}).get('STATUS') == expected
+                       and status[port].get('SERVER_STATUS') == expected
+                       for port in active_active_ports)
+
+        def active_active_ports_forward_only_on_lower():
+            if not has_nic_simulator:
+                # Some beds have active-active cables under a plain
+                # dualtor topology. The NIC simulator fixture returns no
+                # client there, so verify the state reported by both ToRs.
+                return (active_active_tor_status(lower_tor_host, 'active')
+                        and active_active_tor_status(upper_tor_host, 'standby'))
+            mux_status = mux_status_from_nic_simulator()
+            return len(mux_status) == len(active_active_ports) and all(
+                port_status.get(ActiveActivePortID.LOWER_TOR, False)
+                and not port_status.get(ActiveActivePortID.UPPER_TOR, True)
+                for port_status in mux_status.values())
+
+        def mux_status_recovered():
+            if active_standby_ports and not check_mux_status(duthosts, LOWER_TOR):
+                return False
+            if active_active_ports:
+                if has_nic_simulator:
+                    mux_status = mux_status_from_nic_simulator()
+                    if len(mux_status) != len(active_active_ports) or not all(
+                            port_status.get(ActiveActivePortID.UPPER_TOR, False)
+                            and port_status.get(ActiveActivePortID.LOWER_TOR, False)
+                            for port_status in mux_status.values()):
+                        return False
+                elif not (active_active_tor_status(lower_tor_host, 'active')
+                          and active_active_tor_status(upper_tor_host, 'active')):
+                    return False
+            for tor_host in tor_hosts:
+                status = json.loads(tor_host.shell('show muxcable status --json')['stdout'])['MUX_CABLE']
+                if not mux_ports.issubset(status) or any(
+                        status[port]['HEALTH'] != 'healthy'
+                        or status[port]['HWSTATUS'] != 'consistent'
+                        for port in mux_ports):
+                    return False
+                recovered_session_ports = {
+                    key.split(':')[2] for key in mux_icmp_session_keys(tor_host, 'APPL_DB')}
+                if not removed_session_ports[tor_host.hostname].issubset(recovered_session_ports):
+                    return False
+            return True
+
+        try:
+            # Recover from an interrupted run that left manual mode or a
+            # stopped linkmgrd behind.
+            for tor_host in tor_hosts:
+                tor_host.shell('sudo config muxcable mode auto all')
+            for tor_host in tor_hosts:
+                start_linkmgrd(tor_host)
+
+            if active_standby_ports:
+                toggle_all_simulator_ports(LOWER_TOR, retries=3)
+                check_result = wait_until(
+                    120, 10, 10, check_mux_status, duthosts, LOWER_TOR)
+                validate_check_result(check_result, duthosts, get_mux_status)
+
+            if active_active_ports:
+                active_commands = [
+                    'sudo config muxcable mode active {}'.format(port)
+                    for port in active_active_ports
+                ]
+                standby_commands = [
+                    'sudo config muxcable mode standby {}'.format(port)
+                    for port in active_active_ports
+                ]
+                lower_tor_host.shell_cmds(cmds=active_commands)
+                upper_tor_host.shell_cmds(cmds=standby_commands)
+
+                pytest_assert(
+                    wait_until(60, 5, 0, active_active_ports_forward_only_on_lower),
+                    'Active-active mux ports did not reach lower active / upper standby')
+
+            for tor_host in tor_hosts:
+                tor_host.shell('sudo config muxcable mode manual all')
+            if active_active_ports:
+                pytest_assert(active_active_ports_forward_only_on_lower(),
+                              'Active-active mux state changed after setting manual mode')
+            for tor_host in tor_hosts:
+                tor_host.shell('docker exec mux supervisorctl stop linkmgrd')
+                pytest_assert(not linkmgrd_running(tor_host),
+                              'linkmgrd is still running on {}'.format(tor_host.hostname))
+                remove_mux_icmp_sessions(tor_host)
+            logger.info('Frozen mux forwarding and stopped mux heartbeats for dual-ToR QoS tests')
+
+            yield
+        finally:
+            cleanup_errors = []
+            for tor_host in tor_hosts:
+                try:
+                    tor_host.shell('sudo config muxcable mode auto all')
+                except Exception as e:
+                    cleanup_errors.append(
+                        "failed to restore mux ports to auto mode on {}: {}".format(
                             tor_host.hostname, e))
             for tor_host in tor_hosts:
                 try:

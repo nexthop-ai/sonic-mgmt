@@ -55,6 +55,7 @@ def _is_rate_limit_graphql_error(errors: List[object]) -> bool:
     return False
 
 
+<<<<<<< HEAD
 def _rate_limit_delay(response: requests.Response, attempt: int) -> float:
     retry_after = max(0.0, _parse_retry_after(response.headers.get("Retry-After", ""), 0.0))
     reset = response.headers.get("X-RateLimit-Reset", "")
@@ -66,6 +67,8 @@ def _rate_limit_delay(response: requests.Response, attempt: int) -> float:
     return retry_after or _cap_backoff(60.0 * (2 ** attempt), 300.0)
 
 
+=======
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 def _graphql_request_with_token(
     token: str, query: str, variables: dict, token_provider: Optional[Callable[[], str]] = None
 ) -> dict:
@@ -475,6 +478,34 @@ class ProjectV2Reporter:
         if not normalized_test_id:
             return
         self.existing_field_values.setdefault((branch, normalized_test_id), {})[field_name.lower()] = value
+<<<<<<< HEAD
+=======
+
+    def _apply_field_update_if_changed(
+        self,
+        item_id: str,
+        test_id: str,
+        field_name: str,
+        value: object,
+        updater,
+        branch: str = "master",
+    ) -> bool:
+        desired = self._normalize_outgoing_value(field_name, value)
+        if desired is _INVALID_FIELD_VALUE:
+            return False
+
+        current = self._cached_field_value(test_id, field_name, branch)
+
+        if desired is None:
+            if current in (None, ""):
+                return False
+        elif current == desired:
+            return False
+
+        updater(item_id, field_name, value)
+        self._set_cached_field_value(test_id, field_name, desired, branch)
+        return True
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     def _extract_test_id(self, item: Dict[str, object]) -> str:
         field_values = (((item.get("fieldValues") or {}).get("nodes")) or [])
@@ -521,9 +552,17 @@ class ProjectV2Reporter:
             logger.error("Failed to create project item for test_id=%s", test_data.test_id)
             return None
 
+<<<<<<< HEAD
         key = (test_data.branch, test_data.test_id)
         self.existing_items[key] = item_id
         self.existing_field_values[key] = {}
+=======
+        self._update_text_field(item_id, "branch", test_data.branch)
+        self._update_text_field(item_id, "test_id", test_data.test_id)
+        key = (test_data.branch, test_data.test_id)
+        self.existing_items[key] = item_id
+        self.existing_field_values[key] = {"test_id": test_data.test_id, "branch": test_data.branch}
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         self.created_count += 1
         logger.info("Created project row for test_id=%s", test_data.test_id)
         return item_id
@@ -606,6 +645,7 @@ class ProjectV2Reporter:
             logger.warning("Skipping update with empty item_id for test_id=%s", test_data.test_id)
             return
 
+<<<<<<< HEAD
         values = {
             "branch": test_data.branch,
             "test_id": test_data.test_id,
@@ -624,6 +664,64 @@ class ProjectV2Reporter:
             if current == desired or (desired is None and current == ""):
                 continue
             changed[field_name] = desired
+=======
+        changed = 0
+        if self._apply_field_update_if_changed(
+            item_id,
+            test_data.test_id,
+            "expiry_date",
+            test_data.expiry_date,
+            lambda i, f, v: self._update_date_field(i, f, str(v or "")),
+            branch=test_data.branch,
+        ):
+            changed += 1
+        if self._apply_field_update_if_changed(
+            item_id,
+            test_data.test_id,
+            "current_status",
+            test_data.current_status,
+            lambda i, _f, v: self._update_current_status_field(i, str(v)),
+            branch=test_data.branch,
+        ):
+            changed += 1
+        if self._apply_field_update_if_changed(
+            item_id,
+            test_data.test_id,
+            "issue_url",
+            test_data.issue_url,
+            lambda i, f, v: self._update_text_field(i, f, str(v or "")),
+            branch=test_data.branch,
+        ):
+            changed += 1
+        if self._apply_field_update_if_changed(
+            item_id,
+            test_data.test_id,
+            "owner",
+            test_data.owner,
+            lambda i, f, v: self._update_text_field(i, f, str(v or "")),
+            branch=test_data.branch,
+        ):
+            changed += 1
+        if self._apply_field_update_if_changed(
+            item_id,
+            test_data.test_id,
+            "test_id",
+            test_data.test_id,
+            lambda i, f, v: self._update_text_field(i, f, str(v or "")),
+            branch=test_data.branch,
+        ):
+            changed += 1
+        for field_name, field_value in test_data.fields.items():
+            if self._apply_field_update_if_changed(
+                item_id,
+                test_data.test_id,
+                field_name,
+                field_value,
+                lambda i, f, v: self._update_generic_field(i, f, v),
+                branch=test_data.branch,
+            ):
+                changed += 1
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
         applied_values = self._update_fields(item_id, changed)
         if not applied_values:

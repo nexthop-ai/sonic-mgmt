@@ -12,6 +12,10 @@ import ptf.mask as mask
 import ptf.packet as packet
 import queue
 import re
+<<<<<<< HEAD
+=======
+import shlex
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 from abc import ABCMeta, abstractmethod
 from collections import defaultdict

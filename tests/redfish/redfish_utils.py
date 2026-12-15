@@ -14,7 +14,11 @@ from cryptography import x509
 
 from tests.common.cert_utils import TlsCertificateGenerator
 from tests.common.helpers.assertions import pytest_assert
+<<<<<<< HEAD
 from tests.common.helpers.sonic_db import STATE_DB, redis_del, redis_hgetall, redis_keys
+=======
+from tests.common.helpers.sonic_db import CONFIG_DB, STATE_DB, redis_del, redis_hexists, redis_hgetall, redis_keys
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tests.common.utilities import wait_until
 
 logger = logging.getLogger(__name__)

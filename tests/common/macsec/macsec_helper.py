@@ -35,6 +35,17 @@ __all__ = [
 ]
 
 logger = logging.getLogger(__name__)
+<<<<<<< HEAD
+=======
+# APPL_DB field that marked the ingress SA older harness versions programmed
+# for PTF; such rows are purged, never created, now.
+PTF_SA_TAG = "ptf_sa"
+# hostname -> {port: ptf index} loaded by prime_macsec_info(), so
+# refresh_macsec_info() can re-read them without tbinfo.
+_PRIMED_PORTS = {}
+# PTF ports macsec_dp_poll has already warned about failing to decrypt.
+_DECRYPT_WARNED = set()
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 
 def check_wpa_supplicant_process(host, ctrl_port_name):
@@ -195,7 +206,11 @@ def check_appl_db(duthost, ctrl_links, policy, cipher_suite, send_sci):
         except (AssertionError, KeyError, TypeError, ValueError):
             failed += 1
     if failed:
+<<<<<<< HEAD
         logger.info(
+=======
+        logger.warning(
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
             "Check appl_db: %d/%d port pair(s) not yet ready",
             failed,
             len(ctrl_links))

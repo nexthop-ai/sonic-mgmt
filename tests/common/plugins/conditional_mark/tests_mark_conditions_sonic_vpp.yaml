@@ -67,6 +67,22 @@ decap/test_subnet_decap.py:
       - "asic_type in ['vpp']"
 
 #######################################
+<<<<<<< HEAD
+=======
+#####           Drop              #####
+#######################################
+drop_packets/test_drop_counters.py::test_ip_pkt_with_exceeded_mtu:
+  skip:
+    reason: >
+            VPP enforces MTU only on the egress adjacency, not on ingress, so the
+            oversized probe sent to the lowered-MTU ingress port is routed out
+            and RX_ERR is not counted.
+    conditions_logical_operator: or
+    conditions:
+      - "asic_type in ['vpp']"
+
+#######################################
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 #####          Dualtor            #####
 #######################################
 dualtor/test_tor_ecn.py::test_dscp_to_queue_during:
@@ -522,7 +538,33 @@ ssh/test_ssh_stress.py:
              AsyncDBUpdater falls behind under route churn (sonic-net/sonic-swss-common#1336).
              See https://github.com/sonic-net/sonic-mgmt/issues/29651"
     conditions:
+<<<<<<< HEAD
       - "https://github.com/sonic-net/sonic-mgmt/issues/29651 and asic_type in ['vpp'] and topo_name == 't1-lag'"
+=======
+      - "asic_type in ['vpp']"
+
+#######################################
+#####           SSH               #####
+#######################################
+ssh/test_ssh_stress.py:
+  skip:
+    reason: "Memory doesn't recover in time after the stress on t1-lag-vpp since swss_zmq was enabled on T1:
+             AsyncDBUpdater falls behind under route churn (sonic-net/sonic-swss-common#1336).
+             See https://github.com/sonic-net/sonic-mgmt/issues/29651"
+    conditions:
+      - "https://github.com/sonic-net/sonic-mgmt/issues/29651 and asic_type in ['vpp'] and topo_name == 't1-lag'"
+
+#######################################
+#####          Stress             #####
+#######################################
+stress/test_stress_routes.py::test_announce_withdraw_route:
+  skip:
+    reason: >
+            Failed/Errored: To be included
+    conditions_logical_operator: or
+    conditions:
+      - "asic_type in ['vpp']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 #######################################
 #####          Syslog             #####

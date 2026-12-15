@@ -3,6 +3,10 @@ Test the feature of monitoring critical processes on 20191130 image (Monit),
 202012 and newer images (Supervisor)
 """
 from collections import defaultdict, namedtuple
+<<<<<<< HEAD
+=======
+import configparser
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from multiprocessing.pool import ThreadPool
 from time import monotonic
 import re

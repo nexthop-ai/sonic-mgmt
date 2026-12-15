@@ -804,6 +804,12 @@ def create_duthost_console(duthost, localhost, conn_graph_facts, creds, cancel_e
 
     # Set up console host
     for attempt in range(1, attempts + 1):
+<<<<<<< HEAD
+=======
+        if cancel_event is not None and cancel_event.is_set():
+            logger.warning("Console setup abandoned by its owner, giving up before attempt %s/%s", attempt, attempts)
+            return None
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         try:
             return ConsoleHost(cancel_event=cancel_event, **console_params)
         except Exception as e:

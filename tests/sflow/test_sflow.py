@@ -20,7 +20,11 @@ from tests.common import config_reload
 from tests.common.utilities import wait_until
 from tests.common.utilities import get_upstream_neigh_type
 from tests.common.utilities import get_neighbor_port_list
+<<<<<<< HEAD
 from tests.common.helpers.assertions import pytest_assert
+=======
+from tests.common.helpers.assertions import pytest_assert, pytest_require
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tests.common.dualtor import mux_simulator_control
 
 SFLOW_RATE_DEFAULT = 512
@@ -900,6 +904,10 @@ class TestReboot():
         reboot(duthost, localhost)
         assert wait_until(
             300, 20, 0, duthost.critical_services_fully_started), "Not all critical services are fully started"
+<<<<<<< HEAD
+=======
+        wait_for_system_ready(duthost)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         restore_mux_ports_after_reboot(
             duthost, duthosts, rand_one_dut_hostname,
             tbinfo, mux_server_url, var['test_ports'], force_active_tor
@@ -935,6 +943,10 @@ class TestReboot():
         reboot(duthost, localhost)
         assert wait_until(
             300, 20, 0, duthost.critical_services_fully_started), "Not all critical services are fully started"
+<<<<<<< HEAD
+=======
+        wait_for_system_ready(duthost)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         restore_mux_ports_after_reboot(
             duthost, duthosts, rand_one_dut_hostname,
             tbinfo, mux_server_url, var['test_ports'], force_active_tor

@@ -3,7 +3,11 @@ import secrets
 import time
 from passlib.hash import cisco_type7
 
+<<<<<<< HEAD
 from tests.common.macsec.macsec_helper import get_mka_session, getns_prefix
+=======
+from tests.common.macsec.macsec_helper import get_mka_session, getns_prefix, forget_macsec_ports
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tests.common.macsec.macsec_platform_helper import global_cmd, find_portchannel_from_member, get_portchannel
 from tests.common.config_reload import config_reload
 from tests.common.devices.eos import EosHost

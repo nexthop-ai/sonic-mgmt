@@ -15,7 +15,10 @@ from tests.common.helpers.assertions import pytest_assert
 from tests.common.portstat_utilities import parse_portstat
 from tests.common.utilities import parse_rif_counters, wait_until
 from tests.common.vpp_data import set_vpp_link_local_drop
+<<<<<<< HEAD
 from tests.ip.ip_util import sum_ifaces_counts
+=======
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 pytestmark = [
     pytest.mark.topology('any'),
@@ -487,6 +490,17 @@ class TestLinkLocalIPacket:
         rx_ok = int(portstat_out[dut_rx_iface]["rx_ok"].replace(",", ""))
         logger.debug(f"portstat rx_ok={rx_ok} on {dut_rx_iface}, expected >= {PKT_NUM}")
         return rx_ok >= PKT_NUM
+
+    @staticmethod
+    def send_packets(duthost, ptfadapter, ptf_idx, pkt):
+        if not (duthost.facts["asic_type"] == "vpp" and "kvm" in duthost.facts["platform"]):
+            testutils.send(ptfadapter, ptf_idx, pkt, PKT_NUM)
+            return
+        # On KVM VPP, sending all packets in one burst can overrun ptf_nn_agent on a loaded
+        # PTF host, which then loses some of the forwarded copies before they reach ptfadapter.
+        for sent in range(0, PKT_NUM, PKT_BATCH_SIZE):
+            testutils.send(ptfadapter, ptf_idx, pkt, min(PKT_BATCH_SIZE, PKT_NUM - sent))
+            time.sleep(PKT_BATCH_INTERVAL)
 
     @staticmethod
     def send_packets(duthost, ptfadapter, ptf_idx, pkt):

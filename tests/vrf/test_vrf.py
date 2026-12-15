@@ -248,6 +248,14 @@ def check_bgp_vrf_removed(duthost, dut_asn, vrf):
     return "router bgp {} vrf {}".format(dut_asn, vrf) not in running_cfg
 
 
+<<<<<<< HEAD
+=======
+def check_bgp_vrf_removed(duthost, dut_asn, vrf):
+    running_cfg = duthost.shell("vtysh -c 'show running-config'")['stdout']
+    return "router bgp {} vrf {}".format(dut_asn, vrf) not in running_cfg
+
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 def setup_vrf_cfg(duthost, localhost, cfg_facts, tbinfo):
     """
     setup vrf configuration on dut before test suite
@@ -621,8 +629,12 @@ def setup_vrf(
     # backup config_db.json
     duthost.shell("mv /etc/sonic/config_db.json /etc/sonic/config_db.json.bak")
 
+<<<<<<< HEAD
     # Setup global variables
     global g_vars
+=======
+    setup_vrf_cfg(duthost, localhost, cfg_t0, tbinfo)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     try:
         # Setup dut
@@ -1265,6 +1277,24 @@ class TestVrfLoopbackIntf:
         for vrf in cfg_facts["VRF"]:
             if vrf == "default":
                 continue
+<<<<<<< HEAD
+=======
+
+            def bgp_session_established():
+                bgp_info = json.loads(
+                    duthost.shell("vtysh -c 'show bgp vrf {} summary json'".format(vrf))["stdout"]
+                )
+                peer = bgp_info.get("ipv4Unicast", {}).get("peers", {}).get(str(ptf_speaker_ip.ip), {})
+                return peer.get("state") == "Established"
+
+            # The bgp summary can be queried before the dynamic session finishes coming
+            # up, in which case "ipv4Unicast" is absent (KeyError) or the peer is not yet
+            # Established. Poll until the session settles instead of failing immediately.
+            pytest_assert(
+                wait_until(60, 5, 0, bgp_session_established),
+                "Bgp peer {} should be Established!".format(ptf_speaker_ip.ip),
+            )
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
             bgp_info = json.loads(duthost.shell("vtysh -c 'show bgp vrf {} summary json'".format(vrf))["stdout"])
             # Verify bgp sessions are established
             assert (

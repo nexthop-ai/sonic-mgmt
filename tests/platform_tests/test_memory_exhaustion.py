@@ -4,10 +4,18 @@ import pytest
 
 from tests.common.platform.processes_utils import wait_critical_processes, get_critical_processes_status
 from tests.common.plugins.sanity_check.recover import recover_chassis
+<<<<<<< HEAD
 from tests.common.reboot import wait_for_startup
 from tests.common.utilities import wait_until
 from tests.common.errors import RunAnsibleModuleFail
 from tests.common.vs_data import is_vs_device
+=======
+from tests.common.reboot import MEMORY_EXHAUSTION_CMD, wait_for_startup
+from tests.common.utilities import wait_until
+from tests.common.errors import RunAnsibleModuleFail
+from tests.common.vs_data import is_vs_device
+from tests.common.helpers.assertions import pytest_assert
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 pytestmark = [
     pytest.mark.disable_loganalyzer,

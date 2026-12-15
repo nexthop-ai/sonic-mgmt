@@ -719,7 +719,12 @@ def test_ipinip_hash(add_default_route_to_dut, duthost, duthosts,               
                      ignore_ttl, single_fib_for_duts, duts_running_config_facts,                    # noqa: F811
                      duts_minigraph_facts, toggle_all_simulator_ports_to_rand_selected_tor_m,       # noqa: F811
                      mux_status_from_nic_simulator, setup_standby_ports_on_rand_unselected_tor,     # noqa: F811
+<<<<<<< HEAD
                      request, hash_replay_params, hash_debug_snapshot):                             # noqa: F811
+=======
+                     ecmp_inner_header_hash_supported, request, hash_replay_params,              # noqa: F811
+                     hash_debug_snapshot):                                                          # noqa: F811
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     # Only run this test on T1 or T0 (including dualtor) topologies
     pytest_require(tbinfo['topo']['type'] in ['t1', 't0'], "The test case runs on T1 or T0 topology")
     logging.info(f"Topology type: {tbinfo['topo']['type']}")
@@ -768,8 +773,14 @@ def test_ipinip_hash(add_default_route_to_dut, duthost, duthosts,               
 
 def test_ipinip_hash_negative(add_default_route_to_dut, duthosts,           # noqa: F811
                               ptfhost, ipver, tbinfo, mux_server_url, ignore_ttl, single_fib_for_duts,  # noqa: F811
+<<<<<<< HEAD
                               duts_running_config_facts, duts_minigraph_facts, mux_status_from_nic_simulator,
                               request, hash_replay_params, hash_debug_snapshot):                  # noqa: F811
+=======
+                              duts_running_config_facts, duts_minigraph_facts,  # noqa: F811
+                              mux_status_from_nic_simulator, request,           # noqa: F811
+                              hash_replay_params, hash_debug_snapshot):         # noqa: F811
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     hash_keys = ['inner_length']
     fib_files = fib_info_files_per_function(duthosts, ptfhost, duts_running_config_facts, duts_minigraph_facts,
                                             tbinfo, request)
@@ -786,6 +797,37 @@ def test_ipinip_hash_negative(add_default_route_to_dut, duthosts,           # no
     else:
         src_ip_range = SRC_IPV6_RANGE
         dst_ip_range = DST_IPV6_RANGE
+<<<<<<< HEAD
+=======
+    ptf_params = {"fib_info_files": fib_files[:3],   # Test at most 3 DUTs
+                  "ptf_test_port_map": ptf_test_port_map_active_active(
+                      ptfhost, tbinfo, duthosts, mux_server_url,
+                      duts_running_config_facts, duts_minigraph_facts,
+                      mux_status_from_nic_simulator
+                  ),
+                  "hash_keys": hash_keys,
+                  "src_ip_range": ",".join(src_ip_range),
+                  "dst_ip_range": ",".join(dst_ip_range),
+                  "vlan_ids": VLANIDS,
+                  "ignore_ttl": ignore_ttl,
+                  "single_fib_for_duts": single_fib_for_duts,
+                  "ipver": ipver,
+                  "topo_name": tbinfo['topo']['name'],
+                  "topo_type": tbinfo['topo']['type'],
+                  "is_v6_topo": is_ipv6_only_topology(tbinfo),
+                  **hash_replay_params,
+                  }
+    if tbinfo['topo']['type'] == 't2':
+        # IPinIPHashTest picks the OUTER header version from is_v6_topo, not ipver.
+        if is_ipv6_only_topology(tbinfo):
+            ptf_params["outer_src_ip"] = T2_OUTER_SRC_IPV6
+            ptf_params["outer_dst_ip"] = T2_OUTER_DST_IPV6
+        else:
+            ptf_params["outer_src_ip"] = T2_OUTER_SRC_IPV4
+            ptf_params["outer_dst_ip"] = T2_OUTER_DST_IPV4
+    assert_fib_covers_dst_ip_range(ptfhost, fib_files[:3], dst_ip_range)
+    assert_fib_covers_outer_dst_ip(ptfhost, fib_files[:3], ptf_params)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     ptf_runner(ptfhost,
                "ptftests",
                "hash_test.IPinIPHashTest",

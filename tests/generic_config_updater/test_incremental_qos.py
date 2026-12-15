@@ -14,8 +14,13 @@ from tests.common.gu_utils import is_valid_platform_and_version
 from tests.common.mellanox_data import is_mellanox_device
 
 pytestmark = [
+<<<<<<< HEAD
     pytest.mark.topology('t0'),
     pytest.mark.asic('mellanox', 'marvell-teralynx')
+=======
+    pytest.mark.topology('t0', 't1'),
+    pytest.mark.asic('mellanox', 'marvell-teralynx', 'broadcom')
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 ]
 
 logger = logging.getLogger(__name__)

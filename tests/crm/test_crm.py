@@ -469,8 +469,41 @@ def verify_thresholds(duthost, asichost, **kwargs):
                 kwargs["th_hi"] = used_percent + 1
                 loganalyzer.expect_regex = [EXPECT_CLEAR]
 
+<<<<<<< HEAD
         kwargs['crm_used'], kwargs['crm_avail'] = get_crm_stats(kwargs['crm_cmd'], duthost)
         cmd = template.render(**kwargs)
+=======
+            if "percentage" in key:
+                if "nexthop_group" in kwargs["crm_cli_res"] and "mellanox" in duthost.facts["asic_type"].lower():
+                    # TODO: Fix this. Temporal skip percentage verification for 'test_crm_nexthop_group' test case
+                    # Max supported ECMP group values is less then number of entries we need to configure
+                    # in order to test percentage threshold (Can't even reach 1 percent)
+                    # For test case used 'nexthop_group' need to be configured at least 1 percent from available
+                    continue
+                if kwargs["crm_cli_res"] in ["ipv4 neighbor", "ipv6 neighbor"] and \
+                        duthost.facts["asic_type"].lower() in ("cisco", "cisco-8000"):
+                    # Skip the percentage check for Cisco ASIC devices
+                    continue
+                used_percent = get_used_percent(kwargs["crm_used"], kwargs["crm_avail"])
+                if key == "exceeded_percentage":
+                    if used_percent < 1:
+                        logger.warning("The used percentage for {} is {} and \
+                                       verification for exceeded_percentage is skipped"
+                                       .format(kwargs["crm_cli_res"], used_percent))
+                        continue
+                    kwargs["th_lo"] = used_percent - 1
+                    kwargs["th_hi"] = used_percent
+                    loganalyzer.expect_regex = [EXPECT_EXCEEDED]
+                elif key == "clear_percentage":
+                    if used_percent >= 100 or used_percent < 1:
+                        logger.warning("The used percentage for {} is {} and \
+                                       verification for clear_percentage is skipped"
+                                       .format(kwargs["crm_cli_res"], used_percent))
+                        continue
+                    kwargs["th_lo"] = used_percent
+                    kwargs["th_hi"] = used_percent + 1
+                    loganalyzer.expect_regex = [EXPECT_CLEAR]
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
         wait_for_threshold_log(loganalyzer, duthost, asichost, cmd)
 

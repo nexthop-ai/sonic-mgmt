@@ -239,6 +239,14 @@ def _get_device_mock_capabilities(duthost):
     return False, platform_data['psus']['number'] > 0, platform_data['fans']['number'] > 0
 
 
+def _get_device_mock_capabilities(duthost):
+    """Return (support_mock_asic, support_psu, support_fan) for the given DUT."""
+    if duthost.facts['asic_type'] != 'mellanox':
+        return True, True, True
+    platform_data = SWITCH_MODELS[duthost.facts['platform']]
+    return False, platform_data['psus']['number'] > 0, platform_data['fans']['number'] > 0
+
+
 @pytest.mark.disable_loganalyzer
 def test_device_checker(duthosts, enum_rand_one_per_hwsku_hostname,
                         device_mocker_factory, request):  # noqa F811

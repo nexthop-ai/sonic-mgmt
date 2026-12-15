@@ -88,6 +88,61 @@ def get_sad_case_list(duthost, nbrhosts, fanouthosts, vmhost, tbinfo, sad_case_t
 
     if not has_portchannels and sad_case_type in LAG_SAD_CASE_TYPES:
         return None, sad_inboot_cases.get(sad_case_type)
+<<<<<<< HEAD
+=======
+
+    sad_preboot_cases = {
+        "sad": [
+            'neigh_bgp_down',               # Shutdown single BGP session on remote device (VM) before reboot DUT
+            'dut_bgp_down',                 # Shutdown single BGP session on DUT brefore rebooting it
+        ] + _lag_string_cases(has_portchannels,
+                              'dut_lag_down', 'neigh_lag_down') + _lag_member_cases(
+            duthost, nbrhosts, fanouthosts, has_portchannels, 1, 1, 1) + [
+            # Shutdown 1 vlan port (interface) on DUT
+            DutVlanMemberDown(duthost, PhyPropsPortSelector(duthost, 1)),
+            # Shutdown 1 vlan port (interface) on fanout
+            NeighVlanMemberDown(duthost, fanouthosts, vmhost, PhyPropsPortSelector(duthost, 1))
+        ],
+
+        "multi_sad": [
+            'neigh_bgp_down:2',     # Shutdown single BGP session on 2 remote devices (VMs) before reboot DUT
+            'dut_bgp_down:3',       # Shutdown 3 BGP sessions on DUT before rebooting it
+        ] + _lag_string_cases(has_portchannels,
+                              'dut_lag_down:2', 'neigh_lag_down:3') + _lag_member_cases(
+            duthost, nbrhosts, fanouthosts, has_portchannels, 3, 2, 1) + [
+            DutVlanMemberDown(duthost, PhyPropsPortSelector(duthost, 4)),
+            NeighVlanMemberDown(duthost, fanouthosts, vmhost, PhyPropsPortSelector(duthost, 4)),
+        ] + _full_lag_member_cases(duthost, nbrhosts, fanouthosts, has_portchannels, lagMemberCnt),
+
+        "sad_bgp": [
+            'neigh_bgp_down:2',     # Shutdown single BGP session on 2 remote devices (VMs) before reboot DUT
+            'dut_bgp_down:3',       # Shutdown 3 BGP sessions on DUT before rebooting it
+        ],
+
+        "sad_lag_member": _lag_member_cases(
+            duthost, nbrhosts, fanouthosts, has_portchannels, 3, 2, 1
+        ) + _full_lag_member_cases(duthost, nbrhosts, fanouthosts, has_portchannels, lagMemberCnt),
+
+        "sad_lag": _lag_string_cases(has_portchannels,
+                                     'dut_lag_down:2', 'neigh_lag_down:3'),
+
+        "sad_vlan_port": [
+            # Shutdown 4 vlan ports (interfaces) on DUT
+            DutVlanMemberDown(duthost, PhyPropsPortSelector(duthost, 4)),
+            # Shutdown 4 vlan ports (interfaces) on fanout
+            NeighVlanMemberDown(duthost, fanouthosts, vmhost, PhyPropsPortSelector(duthost, 4)),
+        ]
+    }
+
+    sad_preboot = sad_preboot_cases.get(sad_case_type)
+    sad_inboot = sad_inboot_cases.get(sad_case_type)
+    if not has_portchannels and sad_preboot:
+        sad_preboot = _filter_lag_sad_cases(sad_preboot)
+    if sad_preboot:
+        sad_preboot = _drop_vlan_cases_without_spare_ports(duthost, sad_preboot)
+
+    return sad_preboot, sad_inboot
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     sad_preboot_cases = {
         "sad": [

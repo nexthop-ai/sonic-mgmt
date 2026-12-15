@@ -752,6 +752,20 @@ class IPinIPHashTest(HashTest):
     def get_ingress_ports(self, exp_port_lists, dst_ip):
         return sorted(super().get_ingress_ports(exp_port_lists, dst_ip))
 
+    def __init__(self):
+        super().__init__()
+        self.hash_seed = self.test_params.get('hash_seed')
+        if self.hash_seed is None:
+            self.hash_seed = secrets.randbits(64)
+        if not isinstance(self.hash_seed, int):
+            raise ValueError("hash_seed must be an integer")
+        self.hash_debug = self.test_params.get('hash_debug', False)
+        self.rng = random.Random(self.hash_seed)
+        logging.info("IPinIP hash seed=%s python=%s", self.hash_seed, sys.version.split()[0])
+
+    def get_ingress_ports(self, exp_port_lists, dst_ip):
+        return sorted(super().get_ingress_ports(exp_port_lists, dst_ip))
+
     def send_and_verify_packets(self, src_port, pkt, masked_exp_pkt, dst_port_lists, is_timeout=False, logs=[]):
         """
         @summary: Send an IPinIP encapsulated packet and verify it is received on expected ports.
@@ -902,6 +916,7 @@ class IPinIPHashTest(HashTest):
                              json.dumps(self._protocol_received, sort_keys=True))
 
     def _check_hash(self, hash_key):
+<<<<<<< HEAD
         # Use dummy IPv4 address for outer_src_ip and outer_dst_ip
         # We don't care the actually value as long as the outer_dst_ip is routed by default routed
         # The outer_src_ip and outer_dst_ip are fixed
@@ -910,6 +925,19 @@ class IPinIPHashTest(HashTest):
         if self.is_v6_topo:
             outer_src_ip = '80::31'
             outer_dst_ip = '80::32'
+=======
+        # Use routable outer IPs from test params if provided (e.g. for T2 topologies).
+        # Fall back to dummy IPs that assume a default route is present.
+        outer_src_ip = self.test_params.get('outer_src_ip', None)
+        outer_dst_ip = self.test_params.get('outer_dst_ip', None)
+        if outer_src_ip is None or outer_dst_ip is None:
+            if self.is_v6_topo:
+                outer_src_ip = '80::31'
+                outer_dst_ip = '80::32'
+            else:
+                outer_src_ip = '80.1.0.31'
+                outer_dst_ip = '80.1.0.32'
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         src_port, exp_port_lists, next_hops = self.get_src_and_exp_ports(
             outer_dst_ip)
         if self.switch_type == "chassis-packet":

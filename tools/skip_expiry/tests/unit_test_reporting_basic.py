@@ -1,9 +1,13 @@
 from typing import List
 
 import pytest
+<<<<<<< HEAD
 import requests
 
 from tools.skip_expiry.skip_issue_expiry_impl import reporting
+=======
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tools.skip_expiry.skip_issue_expiry_impl.reporting import (
     _cap_backoff,
     _is_rate_limit_graphql_error,
@@ -70,6 +74,7 @@ def test_rate_limit_delay_respects_reset_and_retry_after(monkeypatch, headers, a
 def test_row_update_batches_changes_and_only_caches_success(outcome) -> None:
     """Send typed changes and clears together without caching a failed or partial batch."""
     reporter = _make_reporter()
+<<<<<<< HEAD
     reporter.dry_run = outcome == "dry-run"
     reporter.field_map = {
         name: {"id": name, "dataType": data_type}
@@ -89,9 +94,25 @@ def test_row_update_batches_changes_and_only_caches_success(outcome) -> None:
     row = ReportData(
         "a.py", "a.py", "2026-12-11", "not-expired", "unchanged", "bob",
         {"age_days": 7, "issue_closed_at": None, "is_permanent_skip": False}, branch="202605",
+=======
+    reporter.existing_field_values = {("master", "test/a.py::test_x"): {"owner": "alice"}}
+
+    calls: List[Dict[str, Any]] = []
+
+    def updater(item_id: str, field_name: str, value: object) -> None:
+        calls.append({"item_id": item_id, "field": field_name, "value": value})
+
+    changed = reporter._apply_field_update_if_changed(
+        item_id="item1",
+        test_id="test/a.py::test_x",
+        field_name="owner",
+        value="alice",
+        updater=updater,
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     )
     calls = []
 
+<<<<<<< HEAD
     def request(query, variables):
         calls.append((query, variables))
         if outcome == "error":
@@ -122,6 +143,18 @@ def test_row_update_batches_changes_and_only_caches_success(outcome) -> None:
     reporter.update_project_item("item1", row)
     assert len(calls) == (0 if reporter.dry_run else 1)
     assert reporter.skipped_count == 1
+=======
+    changed = reporter._apply_field_update_if_changed(
+        item_id="item1",
+        test_id="test/a.py::test_x",
+        field_name="owner",
+        value="bob",
+        updater=updater,
+    )
+    assert changed is True
+    assert len(calls) == 1
+    assert reporter.existing_field_values[("master", "test/a.py::test_x")]["owner"] == "bob"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 
 def test_update_single_select_field_clears_when_option_missing() -> None:
@@ -165,6 +198,18 @@ def _project_item(item_id: str, **fields: str) -> dict:
         "fieldValues": {"nodes": [{"text": value, "field": {"name": name}} for name, value in fields.items()]},
     }
 
+<<<<<<< HEAD
+=======
+    assert cleared == [{"item_id": "item1", "field_name": "current_status"}]
+
+
+def _project_item(item_id: str, **fields: str) -> dict:
+    return {
+        "id": item_id,
+        "fieldValues": {"nodes": [{"text": value, "field": {"name": name}} for name, value in fields.items()]},
+    }
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 def test_branch_rows_migrate_and_repeat_updates_without_duplicates(monkeypatch) -> None:
     """Keep legacy master rows and release rows independent across report runs."""
@@ -174,7 +219,10 @@ def test_branch_rows_migrate_and_repeat_updates_without_duplicates(monkeypatch) 
         dict(_project_item("archived", test_id="old.py"), isArchived=True),
     ]
     mutations = []
+<<<<<<< HEAD
     field_requests = []
+=======
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     def request(self, query, variables):
         if "addProjectV2DraftIssue" in query:
@@ -183,6 +231,7 @@ def test_branch_rows_migrate_and_repeat_updates_without_duplicates(monkeypatch) 
             mutations.append("create")
             return {"addProjectV2DraftIssue": {"projectItem": {"id": item["id"]}}}
         if "updateProjectV2ItemFieldValue" in query:
+<<<<<<< HEAD
             field_requests.append(variables)
             result = {}
             for alias, update in variables.items():
@@ -194,6 +243,14 @@ def test_branch_rows_migrate_and_repeat_updates_without_duplicates(monkeypatch) 
                 mutations.append((item["id"], update["fieldId"], value))
                 result[alias] = {"projectV2Item": {"id": item["id"]}}
             return result
+=======
+            item = next(item for item in items if item["id"] == variables["itemId"])
+            nodes = item["fieldValues"]["nodes"]
+            nodes[:] = [node for node in nodes if node["field"]["name"] != variables["fieldId"]]
+            nodes.append({"text": variables["value"], "field": {"name": variables["fieldId"]}})
+            mutations.append((item["id"], variables["fieldId"], variables["value"]))
+            return {}
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         return {"node": {"items": {"nodes": items, "pageInfo": {"hasNextPage": False}}}}
 
     monkeypatch.setattr(ProjectV2Reporter, "graphql_request", request)
@@ -208,8 +265,11 @@ def test_branch_rows_migrate_and_repeat_updates_without_duplicates(monkeypatch) 
         reporter.upsert_project_item(row)
     assert reporter.find_existing_item("test_a.py", "master") == "legacy"
     assert reporter.find_existing_item("test_a.py", "202605") == "release"
+<<<<<<< HEAD
     assert len(field_requests) == 3
     assert len(field_requests[-1]) == 3
+=======
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     before = list(mutations)
 
     reporter = ProjectV2Reporter("token", "project")
@@ -239,7 +299,11 @@ def test_legacy_migration_respects_dry_run(dry_run: bool) -> None:
     def request(query, variables):
         if "updateProjectV2ItemFieldValue" in query:
             writes.append(variables)
+<<<<<<< HEAD
             return {alias: {"projectV2Item": {"id": "legacy"}} for alias in variables}
+=======
+            return {}
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         return {"node": {"items": {"nodes": [_project_item("legacy", test_id="a.py")]}}}
 
     reporter.graphql_request = request

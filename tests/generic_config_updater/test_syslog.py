@@ -8,6 +8,10 @@ from tests.common.gu_utils import generate_tmpfile, delete_tmpfile
 from tests.common.gu_utils import format_json_patch_for_multiasic
 from tests.common.gu_utils import create_checkpoint, delete_checkpoint, rollback_or_reload
 from tests.common.plugins.memory_utilization.memory_utilization import MemoryMonitor
+<<<<<<< HEAD
+=======
+from tests.common.helpers.syslog_helpers import RELP_RECONNECT_IGNORE_REGEX, wait_for_container_relp_sessions
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tests.common.utilities import wait_until
 
 pytestmark = [

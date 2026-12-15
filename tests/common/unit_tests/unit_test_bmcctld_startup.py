@@ -892,6 +892,12 @@ def _event_context(namespace, present, major_supported=False):
 
 def _power_action_context(namespace, scenario, cause, post_boot="after"):
     instance, host, _ = _event_context(namespace, present=True)
+<<<<<<< HEAD
+=======
+    # verify_bmc_initiated_reboot skips the reboot-cause check on Nexthop platforms
+    # (NOS-12269), so give the host a non-Nexthop platform to exercise it.
+    host.facts = {"platform": "x86_64-kvm_x86_64-r0"}
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     helper_path = MODULE_PATH.parents[2] / "common" / "platform" / "bmc_utils.py"
     tree = ast.parse(helper_path.read_text(encoding="utf-8"))
     cause_names = ("CAUSE_POWER_DOWN_FROM_BMC", "CAUSE_GRACEFUL_SHUTDOWN_FROM_BMC",

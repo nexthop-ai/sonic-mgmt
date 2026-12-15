@@ -7,6 +7,19 @@ import paramiko
 
 from netmiko.cisco_base_connection import CiscoBaseConnection
 
+<<<<<<< HEAD
+=======
+from .nhcli import (
+    CLOSED,
+    NHCLI_PROMPT,
+    SHELL_PROMPT,
+    TIMED_OUT,
+    NhcliEscalationError,
+    escalate,
+    logout,
+    looks_like_nhcli,
+)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from .line_watch import LineWatch, PortInUseException
 
 try:
@@ -152,6 +165,18 @@ class BaseConsoleConn(CiscoBaseConnection):
                 break
         # Connected: from here on, what the line shows is the caller's to read.
         self.line_watch = None
+<<<<<<< HEAD
+=======
+
+    def read_channel(self):
+        """Read as netmiko does; while connecting, the line watch sees each new chunk first."""
+        # netmiko hands out again the text read_until_pattern() kept in _read_buffer; the rest is new.
+        kept = self._read_buffer
+        output = super(BaseConsoleConn, self).read_channel()
+        if self.line_watch is not None:
+            self.line_watch.feed(output[len(kept):])
+        return output
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     def read_channel(self):
         """Read as netmiko does; while connecting, the line watch sees each new chunk first."""

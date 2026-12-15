@@ -135,4 +135,8 @@ Proposed module: `test_dhcp_server_match_stress.py`.
 | ID | Scenario | Expected result |
 | --- | --- | --- |
 | S01 | Configure a port-only binding plus four vendor bindings per available member; exercise every combination. | Correct compilation and allocation for all clients; record convergence time against the agreed scale target. |
+<<<<<<< HEAD
 | S02 | Send mixed matching/nonmatching DISCOVER traffic at 100 packets/s for 60 seconds across several ports, with adequate capacity per matching pool. Correlate replies by client identity and transaction ID; drain the final 5-second response window. | Every matching transaction receives a correct-pool OFFER within 5 seconds (0% missing/late); unmatched transactions receive none in that window. No wrong-pool offers; record latency/rate/loss and ensure server/relay remain healthy. |
+=======
+| S02 | Send mixed matching/nonmatching DISCOVER traffic at 100 packets/s for 60 seconds across several ports, with adequate capacity per matching pool. Correlate replies by client identity and transaction ID; drain the final 5-second response window. | Every matching transaction receives a correct-pool OFFER within 5 seconds (0% missing/late); unmatched transactions receive none in that window. No wrong-pool offers; record latency/rate/loss and ensure server/relay remain healthy. |
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))

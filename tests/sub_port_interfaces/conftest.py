@@ -383,10 +383,31 @@ def apply_route_config_for_port(request, tbinfo, duthost, ptfhost, port_type, de
         for sub_port in sub_ports_on_port:
             sub_ports_keys.pop(sub_port)
 
+<<<<<<< HEAD
         port_map[ptf_port] = {'dut_port': dut_port,
                               'ip': ptf_port_ip,
                               'neighbor_ip': dut_port_ip,
                               'dst_ports': []}
+=======
+            dut_port = next_hop_sub_ports['dut_port']
+            if 'svi' in request.param:
+                # Remove SVI port from the DUT. Drain the LAG's FDB entries first so
+                # the VLAN member removal does not race them.
+                if 'port_in_lag' in port_type:
+                    step(shutdown_port, duthost, dut_port)
+                    step(clear_fdb_entries, duthost, vlan_id, dut_port)
+                step(remove_member_from_vlan, duthost, vlan_id, dut_port)
+                step(remove_ip_from_port, duthost, 'Vlan{}'.format(vlan_id), next_hop_sub_ports['neighbor_ip'])
+                # Remove additional sub-port from the PTF
+                if next_hop_sub_ports['ptf_configured']:
+                    step(remove_sub_port_from_ptf, ptfhost, src_port, next_hop_sub_ports['ip'])
+            else:
+                # Remove L3 RIF from the DUT
+                step(remove_ip_from_port, duthost, dut_port, next_hop_sub_ports['neighbor_ip'])
+                # Remove L3 RIF from the PTF
+                if next_hop_sub_ports['ptf_configured']:
+                    step(remove_ip_from_ptf_port, ptfhost, src_port, next_hop_sub_ports['ip'])
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
         # Configure static route between selected sub-ports and selected interfaces on the PTF
         for next_hop_sub_port in sub_ports_on_port:

@@ -807,9 +807,12 @@ t0-vpp:
   - bgp/test_bgp_update_timer.py
   - bgp/test_bgp_vnet.py
   - bgp/test_bgpmon.py
+<<<<<<< HEAD
   - bgp/test_frr_config_check.py
   - bgp/test_frr_set_src_route_map.py
   - bgp/test_ping_bgp_neighbor.py
+=======
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
   - bmp/test_bmp_configdb.py
   - bmp/test_bmp_redis_instance.py
   - bmp/test_bmp_statedb.py

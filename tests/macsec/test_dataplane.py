@@ -153,7 +153,14 @@ class TestDataPlane():
 
     @pytest.mark.macsec_rekey(
         enabled=False, reason="Counter increase is not guaranteed in case rekey is happening")
+<<<<<<< HEAD
     def test_counters(self, duthost, ctrl_links, upstream_links, rekey_period, wait_mka_establish):
+=======
+    def test_counters(self, duthost, ctrl_links, upstream_links, rekey_period, policy, wait_mka_establish):
+        # integrity_only frames carry a SecTAG and ICV but no encryption, so
+        # they count as PROTECTED and the ENCRYPTED counters must not move.
+        kind = "ENCRYPTED" if policy == "security" else "PROTECTED"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         EGRESS_SA_COUNTERS = (
                 'SAI_MACSEC_SA_STAT_OCTETS_ENCRYPTED',
                 'SAI_MACSEC_SA_STAT_OUT_PKTS_ENCRYPTED',
@@ -207,6 +214,13 @@ class TestDataPlane():
             else:
                 assert ingress_end_counters[i] - ingress_start_counters[i] >= PKT_NUM
 
+<<<<<<< HEAD
+=======
+        for i in UNENCRYPTED_EGRESS_SA_COUNTERS:
+            assert egress_end_counters[i] == egress_start_counters[i], \
+                "{} moved under policy {}".format(i, policy)
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     @pytest.mark.macsec_rekey(
         enabled=False, reason="Counter increase is not guaranteed in case rekey is happening")
     def test_clear_counters(self, duthost, ctrl_links, upstream_links, rekey_period, wait_mka_establish):

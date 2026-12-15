@@ -737,9 +737,15 @@ class TestIPPacket(object):
 
         # In different platforms, IP packets with specific checksum will be dropped in different layer
         # We use both layer 2 counter and layer 3 counter to check where packet are dropped
+<<<<<<< HEAD
         rx_ok = int(portstat_out[peer_ip_ifaces_pair[0][1][0]]["rx_ok"].replace(",", ""))
         rx_drp = int(portstat_out[peer_ip_ifaces_pair[0][1][0]]["rx_drp"].replace(",", ""))
         rx_err = int(rif_counter_out[rif_rx_ifaces]["rx_err"].replace(",", "")) if rif_support else 0
+=======
+        rx_ok = counter_value(portstat_out, peer_ip_ifaces_pair[0][1][0], "rx_ok")
+        rx_drp = counter_value(portstat_out, peer_ip_ifaces_pair[0][1][0], "rx_drp")
+        rx_err = counter_value(rif_counter_out, rif_rx_ifaces, "rx_err") if rif_support else 0
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         # RIF TX_OK reflects routed forwarding; member-port TX_OK can include background traffic.
         tx_ok = sum_ifaces_counts(rif_counter_out, out_rif_ifaces, "tx_ok") if rif_support else \
             sum_ifaces_counts(portstat_out, out_ifaces, "tx_ok")

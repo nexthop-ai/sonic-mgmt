@@ -60,6 +60,21 @@ IP6TABLES_PREPEND_RULE_CMD = 'ip6tables -I INPUT 1 -p tcp -m tcp --dport {} -j A
 IPTABLES_DELETE_RULE_CMD = 'iptables -D INPUT -p tcp -m tcp --dport {} -j ACCEPT'.format(SERVER_PORT)
 IP6TABLES_DELETE_RULE_CMD = 'ip6tables -D INPUT -p tcp -m tcp --dport {} -j ACCEPT'.format(SERVER_PORT)
 
+<<<<<<< HEAD
+=======
+NEIGHBOR_MISS_COPP_GROUP_KEY = "COPP_GROUP|queue1_group3"
+NEIGHBOR_MISS_COPP_DEFAULT_PPS = 2000
+# Full entry (not just cir/cbs) so a freshly created override passes YANG validation.
+NEIGHBOR_MISS_COPP_HSET_CMD = (
+    "sonic-db-cli CONFIG_DB HSET '{key}' "
+    "trap_action trap trap_priority 1 queue 1 meter_type packets "
+    "mode sr_tcm cir {cir} cbs {cbs} red_action drop"
+)
+
+IPTABLES_DELETE_RULE_CMD = 'iptables -D INPUT -p tcp -m tcp --dport {} -j ACCEPT'.format(SERVER_PORT)
+IP6TABLES_DELETE_RULE_CMD = 'ip6tables -D INPUT -p tcp -m tcp --dport {} -j ACCEPT'.format(SERVER_PORT)
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 # Upper bound on how many copies of the rule we try to remove. start_platform_api_service
 # is function scoped and re-adds the rule every time the server is unreachable, so a server
 # that dies part way through a module can leave more than one copy behind.

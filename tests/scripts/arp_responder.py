@@ -102,6 +102,12 @@ def parse_args():
                         default=DEFAULT_CONFIG_PATH, help='path to json file with configuration')
     parser.add_argument('--extended', '-e', action='store_true',
                         dest='extended', default=False, help='enable extended mode')
+<<<<<<< HEAD
+=======
+    parser.add_argument('--macsec-info', type=str, dest='macsec_info',
+                        default=ptf_macsec.MACSEC_INFO_FILE if ptf_macsec else None,
+                        help='MACsec key pickle written by the harness; ports listed in it are answered encrypted')
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     parser.add_argument('--ready-file', type=str,
                         help='create this file when packet capture is ready')
     args = parser.parse_args()

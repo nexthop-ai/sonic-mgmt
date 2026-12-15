@@ -258,7 +258,14 @@ def test_gnmi_audit_log_remote_forwarding(gnmi_tls, ptfhost, operation, method):
         destination,
         "PTF has no {} management address for remote syslog".format("IPv6" if use_ipv6 else "IPv4"),
     )
+<<<<<<< HEAD
     with capture_remote_syslog(duthost, ptfhost, destination, vrf=syslog_vrf) as (capture_result, capture_file):
+=======
+    with capture_remote_syslog(duthost, ptfhost, destination, vrf=syslog_vrf, loganalyzer=loganalyzer) as (
+        capture_result,
+        capture_file,
+    ):
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         offset = get_audit_log_offset(duthost)
         with allure.step("Generate a {} audit record".format(method)):
             operation(gnmi_tls.pygnmi_client)

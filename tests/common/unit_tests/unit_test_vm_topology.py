@@ -1,6 +1,10 @@
 """Unit tests for VM topology address configuration."""
 
 import importlib.util
+<<<<<<< HEAD
+=======
+import sys
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -13,6 +17,15 @@ def vm_topology_class(monkeypatch):
     ansible_dir = Path(__file__).resolve().parents[3] / "ansible"
     module_utils_path = [str(ansible_dir / "module_utils"), *ansible.module_utils.__path__]
     monkeypatch.setattr(ansible.module_utils, "__path__", module_utils_path)
+<<<<<<< HEAD
+=======
+    # vm_topology imports the docker SDK, which runs on the test server and is not
+    # installed in docker-sonic-mgmt; these tests never reach it.
+    try:
+        import docker  # noqa: F401
+    except ImportError:
+        monkeypatch.setitem(sys.modules, "docker", Mock())
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     module_path = ansible_dir / "roles" / "vm_set" / "library" / "vm_topology.py"
     spec = importlib.util.spec_from_file_location("vm_topology", module_path)
     module = importlib.util.module_from_spec(spec)

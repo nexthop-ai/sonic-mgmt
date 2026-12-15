@@ -81,6 +81,13 @@ HASH_CAPABILITIES = {'mellanox': {'ecmp': MELLANOX_ECMP_HASH_FIELDS,
                                  'lag': DEFAULT_LAG_HASH_FIELDS},
                      'cisco-8000': {'ecmp': CISCO_ECMP_HASH_FIELDS,
                                     'lag': CISCO_LAG_HASH_FIELDS},
+<<<<<<< HEAD
+=======
+                     'broadcom': {'ecmp': BROADCOM_ECMP_HASH_FIELDS,
+                                  'lag': BROADCOM_LAG_HASH_FIELDS},
+                     'broadcom-dnx': {'ecmp': BROADCOM_DNX_ECMP_HASH_FIELDS,
+                                      'lag': BROADCOM_DNX_LAG_HASH_FIELDS},
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
                      'cisco': {'ecmp': CISCO_ECMP_HASH_FIELDS,
                                'lag': CISCO_LAG_HASH_FIELDS},
                      'vpp': {'ecmp': VPP_ECMP_HASH_FIELDS,

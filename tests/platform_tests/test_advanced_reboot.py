@@ -196,6 +196,11 @@ def test_warm_reboot_sad(duthosts, rand_one_dut_hostname, nbrhosts, fanouthosts,
         duthost, nbrhosts, fanouthosts, vmhost, tbinfo, sad_case_type)
     if should_skip_lag_sad_cases(duthost, tbinfo, sad_case_type, sad_preboot_list):
         pytest.skip("LAG sad cases require portchannels, not available on this topology")
+<<<<<<< HEAD
+=======
+    if not sad_preboot_list and not sad_inboot_list:
+        pytest.skip("No {} case fits this topology".format(sad_case_type))
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     advancedReboot.runRebootTestcase(
         prebootList=sad_preboot_list,
         inbootList=sad_inboot_list

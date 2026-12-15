@@ -5,6 +5,10 @@ import pytest
 
 from tests.common.helpers.platform_api import liquid_cooling, leak_sensor, leak_sensor_test
 from tests.common.helpers.liquid_leakage_control_test_helper import is_liquid_cooling_system_supported
+<<<<<<< HEAD
+=======
+from tests.common.platform.bmc_utils import skip_if_not_liquid_cooled as _skip_if_not_liquid_cooled
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from .platform_api_test_base import PlatformApiTestBase
 from tests.common.platform.device_utils import platform_api_conn    # noqa: F401
 from tests.common.platform.device_utils import start_platform_api_service    # noqa: F401
@@ -22,12 +26,16 @@ def skip_if_not_liquid_cooled(duthosts, enum_rand_one_per_hwsku_hostname):
     """Skip the module if the DUT does not support liquid cooling."""
     duthost = duthosts[enum_rand_one_per_hwsku_hostname]
     if not is_liquid_cooling_system_supported(duthost):
+<<<<<<< HEAD
         out = duthost.shell(
             "python3 -c 'from sonic_platform.chassis import Chassis; "
             "print(Chassis().is_liquid_cooled())'",
             module_ignore_errors=True)
         if out.get('stdout', '').strip() != 'True':
             pytest.skip("Chassis is not liquid-cooled")
+=======
+        _skip_if_not_liquid_cooled(duthost)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 
 class TestLiquidCoolingLeakage(PlatformApiTestBase):

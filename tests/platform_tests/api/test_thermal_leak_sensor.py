@@ -4,6 +4,10 @@ import logging
 import pytest
 
 from tests.common.helpers.platform_api import leak_sensor, leak_sensor_test, liquid_cooling
+<<<<<<< HEAD
+=======
+from tests.common.platform.bmc_utils import skip_if_not_liquid_cooled as _skip_if_not_liquid_cooled
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tests.common.platform.device_utils import (  # noqa: F401
     platform_api_conn,
     start_platform_api_service

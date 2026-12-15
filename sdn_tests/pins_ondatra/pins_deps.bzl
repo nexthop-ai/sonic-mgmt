@@ -26,6 +26,11 @@ def pins_deps():
             url = "https://github.com/abseil/abseil-cpp/archive/20240116.2.tar.gz",
             strip_prefix = "abseil-cpp-20240116.2",
             sha256 = "733726b8c3a6d39a4120d7e45ea8b41a434cdacde401cba500f14236c49b39dc",
+            # Backport of abseil 809e5de7b9 (explicit <cstdint>) so it builds with GCC 15.
+            patch_args = ["-p1"],
+            patches = [
+                "//:bazel/patches/absl-gcc15-cstdint.patch",
+            ],
         )
     if not native.existing_rule("com_google_googletest"):
         http_archive(

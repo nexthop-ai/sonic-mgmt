@@ -4,6 +4,14 @@ from contextlib import closing
 
 import pytest
 
+<<<<<<< HEAD
+=======
+from tests.common.broadcom_data import (
+    is_broadcom_device,
+    is_broadcom_dnx_device,
+    skip_if_dnx_srv6_disabled,
+)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 from tests.common.fixtures.grpc_fixtures import gnmi_tls  # noqa: F401
 from tests.common.pygnmi_client import Encoding, SubscribeMode
 from tests.common.utilities import wait_until
@@ -47,6 +55,12 @@ def test_poll_mode_srv6_sid_counters(gnmi_tls, rand_one_dut_hostname, setup_my_s
     """
     duthost = gnmi_tls.duthost
     client = gnmi_tls.pygnmi_client
+<<<<<<< HEAD
+=======
+    unsupported_reason = _srv6_mysid_counters_unsupported_reason(duthost)
+    if unsupported_reason:
+        pytest.skip(unsupported_reason)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     ns = _srv6_namespace(duthost)
     target = "COUNTERS_DB/{}".format(ns) if ns else "COUNTERS_DB"
     # PR28374: the empty first query completes on sync, not data updates.
@@ -66,6 +80,12 @@ def test_poll_mode_srv6_sid_counters(gnmi_tls, rand_one_dut_hostname, setup_my_s
     wait_until(30, 1, 5, _check_srv6_stats, duthost)
 
     try:
+<<<<<<< HEAD
+=======
+        assert wait_until(
+            30, 1, 5, _check_srv6_stats, duthost
+        ), "'show srv6 stats' has no MY_SID counters 30s after 'counterpoll srv6 enable'"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         result = []
         update_count = 0
         with closing(

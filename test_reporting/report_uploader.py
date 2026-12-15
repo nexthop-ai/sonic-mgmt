@@ -129,7 +129,24 @@ python3 report_uploader.py tests/files/sample_tr.xml -e TRACKING_ID#22
                         test_result_json = parse_test_result(roots)
                     if args.strict and not test_result_json:
                         raise ValueError(f"no test results found in '{path_name}'")
+<<<<<<< HEAD
                     kusto_db.upload_report(test_result_json, tracking_id, report_guid, testbed, version)
+=======
+                    if test_result_json:
+                        skipped = int(test_result_json['test_summary']['skipped'])
+                        fails = int(test_result_json['test_summary']['failures'])
+                        total = int(test_result_json['test_summary']['tests'])
+                        num_pass = total - skipped - fails
+                        pass_rate = num_pass/(total-skipped)*100
+                        data = {
+                            "key": list(test_result_json['test_summary'].keys()) + ["numPassed", "passRate"],
+                            "value": list(test_result_json['test_summary'].values()) + [num_pass, pass_rate]
+                        }
+                        print("Test results summary")
+                        print(tabulate([data['value']], headers=data['key'], tablefmt='simple'))
+                    if not args.dry_run:
+                        kusto_db.upload_report(test_result_json, tracking_id, report_guid, testbed, version)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
                     if args.strict and not args.json and os.path.isdir(path_name):
                         if _warn_skipped_xml_files(path_name, roots):
                             skipped_paths.append(path_name)

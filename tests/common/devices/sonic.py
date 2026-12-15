@@ -1085,6 +1085,7 @@ class SonicHost(AnsibleHostBase):
         return timedelta(seconds=float(uptime_text))
 
     def get_networking_uptime(self):
+<<<<<<< HEAD
         # Use monotonic time instead of wall-clock timestamps to avoid timezone parsing and clock corrections.
         service_props = self.get_service_props("networking", props=["ExecMainStartTimestampMonotonic"])
         try:
@@ -1099,6 +1100,45 @@ class SonicHost(AnsibleHostBase):
             # Preserve the None-on-error contract documented in
             # docs/api_wiki/sonichost_methods/get_networking_uptime.md.
             return None
+=======
+        """Time since the DUT's network stack last (re)started, as a timedelta.
+
+        Measured on the DUT's monotonic clock (systemd's ExecMainStartTimestampMonotonic against
+        CLOCK_MONOTONIC), so DUT timezones and wall-clock corrections cannot skew or break it.
+
+        Sanity checks size their wait for monit and the feature services from this, because a
+        config reload restarts networking on a switch. On a container DUT (docker-disco)
+        networking.service is masked and has no start timestamp; swss is restarted by the
+        same config reload, so its start time is the equivalent there -- and only there: on
+        any other DUT swss usually started long before the last networking restart, and using
+        it would shrink the stabilization budget, not lengthen it. Never returns None (callers
+        take .seconds). When the service has no usable timestamp the answer is zero, i.e.
+        "just restarted": callers subtract this from their stabilization budget, so the unknown
+        must lengthen the wait, never shorten it (the system uptime of a DUT that has been up
+        for hours would leave the BGP sanity check a ~1 s window).
+        """
+        services = ("swss",) if self.is_container_dut() else ("networking",)
+        for service in services:
+            try:
+                props = self.get_service_props(service, props=["ExecMainStartTimestampMonotonic", ])
+                start_time_us = int(props.get("ExecMainStartTimestampMonotonic") or 0)
+            except Exception as e:
+                logging.warning("Could not read the %s start timestamp on %s: %s" % (service, self.hostname, repr(e)))
+                continue
+            if start_time_us <= 0:
+                continue
+            try:
+                monotonic_now = float(self.command(
+                    'python3 -c "import time; print(time.clock_gettime(time.CLOCK_MONOTONIC))"')["stdout"])
+            except Exception as e:
+                logging.warning("Could not read the monotonic clock on %s, assuming the network stack just "
+                                "restarted: %s" % (self.hostname, repr(e)))
+                return timedelta(0)
+            return max(timedelta(seconds=monotonic_now) - timedelta(microseconds=start_time_us), timedelta(0))
+        logging.warning("No %s start timestamp on %s, assuming the network stack just restarted"
+                        % ("/".join(services), self.hostname))
+        return timedelta(0)
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     def get_image_info(self):
         """

@@ -164,6 +164,10 @@ pytest_plugins = ('tests.common.plugins.nasa_debug',
                   'tests.common.fixtures.duthost_utils',
                   'tests.common.plugins.parallel_fixture',
                   'tests.common.plugins.erspan_mirror',
+<<<<<<< HEAD
+=======
+                  'tests.common.plugins.xrec_records',
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
                   'tests.common.port_attributes.pytest_plugin',
                   'tests.common.plugins.dualtor_enum_one_tor')
 

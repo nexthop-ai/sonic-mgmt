@@ -14,6 +14,7 @@ try:
 except ImportError:
     from netmiko.exceptions import NetMikoAuthenticationException
 from netmiko.exceptions import ReadException, ReadTimeout, WriteException
+<<<<<<< HEAD
 
 
 # Bootloader / autoboot prompts seen on the serial console across SONiC platforms.
@@ -46,6 +47,8 @@ BOOTLOADER_BANNER_RE = re.compile(
     r"^\s*Loading\s+(?:Linux|initrd|initial\s+ramdisk|kernel|vmlinuz)",  # kernel/ramdisk load
     flags=re.I | re.M,
 )
+=======
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 
 class ConsoleRebootStartedError(Exception):

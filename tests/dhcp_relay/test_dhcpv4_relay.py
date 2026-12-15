@@ -291,7 +291,11 @@ def test_dhcpv4_relay_disabled_validation(ptfhost, dut_dhcp_relay_data, validate
                                "downlink_vlan_iface_name": str(dhcp_relay['downlink_vlan_iface']['name'])
                                },
                        log_file=("/tmp/test_dhcpv4_relay_disabled_no_process_no_response.DHCPTest.{}.log"
+<<<<<<< HEAD
                                  .format(dhcp_relay['downlink_vlan_iface']['name'])),
+=======
+                                 .format(dhcp_relay['downlink_iface']['name'])),
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
                        is_python3=True)
 
     except LogAnalyzerError as err:
@@ -355,6 +359,7 @@ def test_dhcp_relay_option82_suboptions(ptfhost, dut_dhcp_relay_data, validate_d
                        "ptftests",
                        "dhcp_relay_test.DHCPTest",
                        platform_dir="ptftests",
+<<<<<<< HEAD
                        params={"hostname": duthost.hostname,
                                "client_port_index": dhcp_relay['client_iface']['port_idx'],
                                # This port is introduced to test DHCP relay packet received
@@ -382,6 +387,9 @@ def test_dhcp_relay_option82_suboptions(ptfhost, dut_dhcp_relay_data, validate_d
                                "link_selection_ip": str(dhcp_relay['downlink_vlan_iface']['link_selection_ip']),
                                "downlink_vlan_iface_name": str(dhcp_relay['downlink_vlan_iface']['name'])
                                },
+=======
+                       params=ptf_params,
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
                        log_file=("/tmp/test_dhcp_relay_option82_suboptions.DHCPTest.{}.{}.log"
                                  .format(testcase, vlan)),
                        is_python3=True)
@@ -626,6 +634,7 @@ def test_dhcp_relay_with_non_default_vrf(
                 server_id_override = True
 
             # Run the DHCP relay test on the PTF host
+<<<<<<< HEAD
             ptf_runner(ptfhost,
                        "ptftests",
                        "dhcp_relay_test.DHCPTest",
@@ -663,6 +672,48 @@ def test_dhcp_relay_with_non_default_vrf(
                        log_file=("/tmp/test_dhcp_relay_with_non_default_vrf.DHCPTest.{}.{}.log"
                                  .format(testcase, vlan_iface)),
                        is_python3=True)
+=======
+            try:
+                ptf_runner(ptfhost,
+                           "ptftests",
+                           "dhcp_relay_test.DHCPTest",
+                           platform_dir="ptftests",
+                           params={"hostname": duthost.hostname,
+                                   "client_port_index": dhcp_relay['client_iface']['port_idx'],
+                                   # This port is introduced to test DHCP relay packet received
+                                   # on other client port
+                                   "other_client_port": repr(dhcp_relay['other_client_ports']),
+                                   "client_iface_alias": str(dhcp_relay['client_iface']['alias']),
+                                   "leaf_port_indices": repr(dhcp_relay['uplink_port_indices']),
+                                   "num_dhcp_servers": len(dhcp_relay['downlink_iface']['dhcp_server_addrs']),
+                                   "server_ip": dhcp_relay['downlink_iface']['dhcp_server_addrs'],
+                                   "relay_iface_ip": str(dhcp_relay['downlink_iface']['addr']),
+                                   "relay_iface_mac": str(dhcp_relay['downlink_iface']['mac']),
+                                   "relay_iface_netmask": str(dhcp_relay['downlink_iface']['mask']),
+                                   "dest_mac_address": BROADCAST_MAC,
+                                   "client_udp_src_port": DEFAULT_DHCP_CLIENT_PORT,
+                                   "switch_loopback_ip": dhcp_relay['switch_loopback_ip'],
+                                   "uplink_mac": str(dhcp_relay['uplink_mac']),
+                                   "host_mac": str(duthost.facts["router_mac"]),
+                                   "testing_mode": testing_mode,
+                                   "kvm_support": True,
+                                   "link_selection": link_selection,
+                                   "source_interface": source_intf,
+                                   "source_interface_ip": dhcp_relay['switch_loopback_ip'] if source_intf else None,
+                                   "server_id_override": server_id_override,
+                                   "vrf_selection": True,
+                                   "relay_agent": relay_agent,
+                                   "client_vrf": CLIENT_VRF_NAME,
+                                   "portchannels_ip_list": dhcp_relay['portchannels_ip_list'],
+                                   "downlink_iface_name": str(dhcp_relay['downlink_iface']['name'])
+                                   },
+                           log_file=("/tmp/test_dhcp_relay_with_non_default_vrf.DHCPTest.{}.{}.log"
+                                     .format(testcase, vlan_iface)),
+                           is_python3=True)
+            except Exception:
+                _log_vrf_relay_path(duthost, [CLIENT_VRF_NAME], dhcp_relay)
+                raise
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     except LogAnalyzerError as err:
         logger.error("Unable to find expected log in syslog")
         raise err
@@ -840,6 +891,7 @@ def test_dhcp_relay_with_different_non_default_vrf(
                           f' --server-id-override enable {vlan_iface}')
 
             # Run the DHCP relay test on the PTF host
+<<<<<<< HEAD
             ptf_runner(ptfhost,
                        "ptftests",
                        "dhcp_relay_test.DHCPTest",
@@ -881,6 +933,48 @@ def test_dhcp_relay_with_different_non_default_vrf(
                        log_file=("/tmp/test_dhcp_relay_with_different_non_default_vrf.DHCPTest.{}.log"
                                  .format(vlan_iface)),
                        is_python3=True)
+=======
+            try:
+                ptf_runner(ptfhost,
+                           "ptftests",
+                           "dhcp_relay_test.DHCPTest",
+                           platform_dir="ptftests",
+                           params={"hostname": duthost.hostname,
+                                   "client_port_index": dhcp_relay['client_iface']['port_idx'],
+                                   "other_client_port": repr(dhcp_relay['other_client_ports']),
+                                   "client_iface_alias": str(dhcp_relay['client_iface']['alias']),
+                                   "leaf_port_indices": repr(dhcp_relay['uplink_port_indices']),
+                                   "num_dhcp_servers": len(dhcp_relay['downlink_iface']['dhcp_server_addrs']),
+                                   "server_ip": dhcp_relay['downlink_iface']['dhcp_server_addrs'],
+                                   "relay_iface_ip": str(dhcp_relay['downlink_iface']['addr']),
+                                   "relay_iface_mac": str(dhcp_relay['downlink_iface']['mac']),
+                                   "relay_iface_netmask": str(dhcp_relay['downlink_iface']['mask']),
+                                   "dest_mac_address": BROADCAST_MAC,
+                                   "client_udp_src_port": DEFAULT_DHCP_CLIENT_PORT,
+                                   "switch_loopback_ip": dhcp_relay['switch_loopback_ip'],
+                                   "uplink_mac": str(dhcp_relay['uplink_mac']),
+                                   "host_mac": str(duthost.facts["router_mac"]),
+                                   "testing_mode": testing_mode,
+                                   "kvm_support": True,
+                                   "relay_agent": relay_agent,
+                                   "client_vrf": CLIENT_VRF_NAME,
+                                   "server_vrf": True,
+                                   # Mirror the --source-interface / --link-selection config above:
+                                   # PTF then expects giaddr = Loopback IP and sub-option 5, and
+                                   # unicasts the mock OFFER to the Loopback IP (rebound into
+                                   # SERVER_VRF_NAME in step 6).
+                                   "source_interface": True,
+                                   "source_interface_ip": dhcp_relay['switch_loopback_ip'],
+                                   "link_selection": True,
+                                   "portchannels_ip_list": dhcp_relay['portchannels_ip_list'],
+                                   "downlink_iface_name": str(dhcp_relay['downlink_iface']['name'])},
+                           log_file=("/tmp/test_dhcp_relay_with_different_non_default_vrf.DHCPTest.{}.log"
+                                     .format(vlan_iface)),
+                           is_python3=True)
+            except Exception:
+                _log_vrf_relay_path(duthost, [CLIENT_VRF_NAME, SERVER_VRF_NAME], dhcp_relay)
+                raise
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
     except LogAnalyzerError as err:
         logger.error("Unable to find expected log in syslog")

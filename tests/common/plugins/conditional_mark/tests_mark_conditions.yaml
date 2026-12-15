@@ -321,7 +321,11 @@ bfd/test_bfd.py:
     reason: "Test not supported for platforms other than Nvidia 4280/4600c/4700/5600 and cisco-8102. Skipping the test / VS do not support bfd test"
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       -  "(platform not in ['x86_64-8102_64h_o-r0', 'x86_64-8101_32fh_o-r0', 'x86_64-8102_28fh_dpu_o-r0', 'x86_64-kvm_x86_64-r0']) and (asic_type not in ['mellanox']) "
+=======
+      -  "(platform not in ['x86_64-8102_64h_o-r0', 'x86_64-8101_32fh_o-r0', 'x86_64-8102_28fh_dpu_o-r0', 'x86_64-kvm_x86_64-r0']) and (asic_type not in ['mellanox']) and asic_gen not in ['q3d', 'q4d']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
       - "asic_type in ['vs']"
 
 bfd/test_bfd.py::test_bfd_basic:
@@ -329,7 +333,11 @@ bfd/test_bfd.py::test_bfd_basic:
     reason: "Test not supported on platforms other than Cisco 8101/8102, Nvidia 4280/4600c/4700/5600. VS platforms do not support bfd test"
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "platform not in ['x86_64-8102_64h_o-r0', 'x86_64-8101_32fh_o-r0', 'x86_64-8102_28fh_dpu_o-r0', 'x86_64-kvm_x86_64-r0'] and (asic_type not in ['mellanox']) "
+=======
+      - "platform not in ['x86_64-8102_64h_o-r0', 'x86_64-8101_32fh_o-r0', 'x86_64-8102_28fh_dpu_o-r0', 'x86_64-kvm_x86_64-r0'] and (asic_type not in ['mellanox']) and asic_gen not in ['q3d', 'q4d']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
       - "release in ['201811', '201911']"
       - "asic_type in ['vs']"
   xfail:
@@ -352,7 +360,11 @@ bfd/test_bfd.py::test_bfd_scale:
     reason: "Test is not supported for platforms other than Cisco 8102/8101, Nvidia 4280/4600c/4700/5600. VS platforms do not support bfd test"
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "platform not in ['x86_64-8102_64h_o-r0', 'x86_64-8101_32fh_o-r0',  'x86_64-8102_28fh_dpu_o-r0', 'x86_64-kvm_x86_64-r0'] and (asic_type not in ['mellanox']) "
+=======
+      - "platform not in ['x86_64-8102_64h_o-r0', 'x86_64-8101_32fh_o-r0',  'x86_64-8102_28fh_dpu_o-r0', 'x86_64-kvm_x86_64-r0'] and (asic_type not in ['mellanox']) and asic_gen not in ['q3d', 'q4d']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
       - "release in ['201811', '201911']"
       - "asic_type in ['vs']"
 
@@ -947,7 +959,19 @@ copp/test_copp.py::TestCOPP::test_trap_neighbor_miss:
     conditions:
       - "(asic_type in ['broadcom'] and release in ['202411'])"
       - "topo_type not in ['t0']"
+<<<<<<< HEAD
       - "'dualtor' in topo_name"
+=======
+
+#######################################
+#####         cpu_shaper          #####
+#######################################
+cpu_shaper/test_cpu_shaper.py:
+  skip:
+    reason: "The fixed CPU queue 0/7 shaper this test checks is programmed by the Broadcom SAI on XGS only. On DNX the SAI shapes a CPU queue only for the L3 MTU error and sample-packet traps; other CoPP policers are ingress meters."
+    conditions:
+      - "asic_subtype in ['broadcom-dnx']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 #######################################
 #####            crm              #####
@@ -1953,7 +1977,11 @@ everflow/test_everflow_per_interface.py::test_everflow_packet_format\[(ipv6-ersp
     reason: "Skip everflow packet integrity IPv6 test on unsupported platforms"
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "asic_type in ['cisco', 'cisco-8000', 'marvell', 'mellanox', 'marvell-prestera'] or (asic_subtype in ['broadcom-dnx'] and https://github.com/sonic-net/sonic-swss/issues/2204)"
+=======
+      - "asic_type in ['cisco', 'cisco-8000', 'marvell', 'mellanox', 'marvell-prestera'] or (asic_subtype in ['broadcom-dnx'])"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
       - "'dualtor' in topo_name"
       - "platform in ['x86_64-8800_lc_48h_o-r0', 'x86_64-8800_lc_48h-r0']"
       - "(is_multi_asic==True) and https://github.com/sonic-net/sonic-buildimage/issues/11776"
@@ -2653,6 +2681,33 @@ generic_config_updater/add_cluster/test_port_speed_upgrade.py:
       - "topo_type != 't2'"
       - "switch_type != 'chassis-packet'"
       - "platform not in ['x86_64-88_lc0_36fh-r0']"
+<<<<<<< HEAD
+=======
+
+generic_config_updater/qos/gcu_with_traffic/test_traffic_dscp_to_tc.py:
+  skip:
+    reason: "PTF traffic tests require DUT data ports, which a BMC does not have. / KVM does not model the QoS pipeline: vslib only backs SAI_OBJECT_TYPE_PORT stats with real host-interface counters, so queue counters never increment and DSCP is never rewritten."
+    conditions_logical_operator: "OR"
+    conditions:
+      - "'bmc' in topo_type"
+      - "asic_type in ['vs']"
+
+generic_config_updater/qos/gcu_with_traffic/test_traffic_tc_to_dscp.py:
+  skip:
+    reason: "PTF traffic tests require DUT data ports, which a BMC does not have. / KVM does not model the QoS pipeline: vslib only backs SAI_OBJECT_TYPE_PORT stats with real host-interface counters, so queue counters never increment and DSCP is never rewritten."
+    conditions_logical_operator: "OR"
+    conditions:
+      - "'bmc' in topo_type"
+      - "asic_type in ['vs']"
+
+generic_config_updater/qos/gcu_with_traffic/test_traffic_tc_to_queue.py:
+  skip:
+    reason: "PTF traffic tests require DUT data ports, which a BMC does not have. / KVM does not model the QoS pipeline: vslib only backs SAI_OBJECT_TYPE_PORT stats with real host-interface counters, so queue counters never increment and DSCP is never rewritten."
+    conditions_logical_operator: "OR"
+    conditions:
+      - "'bmc' in topo_type"
+      - "asic_type in ['vs']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 generic_config_updater/test_apply_patch_perf.py:
   skip:
@@ -2932,6 +2987,15 @@ generic_config_updater/test_pg_headroom_update.py:
     conditions:
       - "topo_type in ['bmc', 'm0', 'm1', 'mx']"
       - "asic_type in ['cisco', 'cisco-8000'] and topo_type in ['t2', 'lrh', 'urh']"
+<<<<<<< HEAD
+=======
+
+generic_config_updater/test_route_map.py:
+  skip:
+    reason: "Route-map tests read the route-map back through vtysh; a BMC runs no FRR"
+    conditions:
+      - "'bmc' in topo_type"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 generic_config_updater/test_srv6:
   skip:
@@ -3081,7 +3145,11 @@ gnmi/test_gnoi_system_reboot.py::test_gnoi_system_reboot_warm:
     reason: "Warm reboot should only run on t0 topology but not on dualtor"
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "topo_type not in ['t0']"
+=======
+      - "topo_type not in ['t0', 'lt2']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
       - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
       - "release in ['202412']"
       - "'f2' in topo_name"
@@ -3220,7 +3288,12 @@ hash/test_generic_hash.py::test_ecmp_and_lag_hash:
     conditions_logical_operator: or
     conditions:
       - "asic_gen == 'spc1'"
+<<<<<<< HEAD
       - "asic_type in ['broadcom', 'cisco', 'cisco-8000', 'marvell-teralynx']"
+=======
+      - "asic_type in ['cisco', 'cisco-8000', 'marvell-teralynx']"
+      - "platform.startswith(('x86_64-nexthop_5010', 'x86_64-nexthop_5210'))"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 hash/test_generic_hash.py::test_ecmp_and_lag_hash[CRC-INNER_IP_PROTOCOL:
   skip:
@@ -3252,7 +3325,11 @@ hash/test_generic_hash.py::test_ecmp_hash:
   skip:
     reason: 'Independent ECMP hash configuration is not supported in Broadcom SAI and Cisco 8000. Marvell-Teralynx uses unified hash fields; VPP has fixed dataplane field selections.'
     conditions:
+<<<<<<< HEAD
       - "asic_type in ['broadcom', 'cisco', 'cisco-8000', 'marvell-teralynx', 'vpp']"
+=======
+      - "asic_type in ['cisco', 'cisco-8000', 'marvell-teralynx', 'vpp'] or (asic_type in ['broadcom'] and not platform.startswith(('x86_64-nexthop_5010', 'x86_64-nexthop_5210')))"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
   xfail:
     reason: 'ECMP hash skipped due to issue https://github.com/sonic-net/sonic-mgmt/issues/18304 Or xfail for IPv6-only topologies, need to add support for IPv6-only - https://github.com/sonic-net/sonic-mgmt/issues/20733'
     conditions_logical_operator: or
@@ -3996,8 +4073,13 @@ mvrf/test_mgmtvrf.py::TestReboot::test_fastboot:
       Related SONiC-VPP warm reboot tracking issue: https://github.com/sonic-net/sonic-platform-vpp/issues/354
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "asic_type == 'vpp' and topo_name in ['t0', 't1-lag']"
       - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
+=======
+      - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
+      - "'x86_64-nexthop_' in platform and asic_subtype in ['broadcom-dnx']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 mvrf/test_mgmtvrf.py::TestReboot::test_warmboot:
   skip:
@@ -4006,8 +4088,13 @@ mvrf/test_mgmtvrf.py::TestReboot::test_warmboot:
       SONiC-VPP system warm reboot is unsupported. See https://github.com/sonic-net/sonic-platform-vpp/issues/354
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "asic_type == 'vpp' and topo_name in ['t0', 't1-lag']"
       - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
+=======
+      - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
+      - "'x86_64-nexthop_' in platform and asic_subtype in ['broadcom-dnx']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 #######################################
 #####           mx              #####
@@ -5784,7 +5871,11 @@ sub_port_interfaces:
     reason: "Unsupported platform or asic and not supported on this DUT topology"
     conditions_logical_operator: or
     conditions:
+<<<<<<< HEAD
       - "is_multi_asic==True or asic_gen not in ['td2', 'spc1', 'spc2', 'spc3', 'spc4'] and asic_type not in ['marvell-teralynx']"
+=======
+      - "is_multi_asic==True or asic_gen not in ['td2', 'spc1', 'spc2', 'spc3', 'spc4', 'th5', 'q3d', 'q4d'] and asic_type not in ['marvell-teralynx']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
       - "asic_type in ['mellanox', 'nvidia']"
       - "'dualtor' in topo_name"
       - "hwsku in ['Arista-7050CX3-32S-C32', 'Arista-7060CX-32S-C32','Arista-7060CX-32S-D48C8','Arista-7260CX3-C64','Arista-7260CX3-D108C8','Arista-7260CX3-D108C10']"
@@ -5795,7 +5886,11 @@ sub_port_interfaces/test_show_subinterface.py::test_subinterface_status[port]:
     conditions_logical_operator: or
     conditions:
       - "asic_type in ['vs'] and https://github.com/sonic-net/sonic-buildimage/issues/19735"
+<<<<<<< HEAD
       - "is_multi_asic==True or asic_gen not in ['td2', 'spc1', 'spc2', 'spc3', 'spc4'] and asic_type not in ['marvell-teralynx']"
+=======
+      - "is_multi_asic==True or asic_gen not in ['td2', 'spc1', 'spc2', 'spc3', 'spc4', 'th5', 'q3d', 'q4d'] and asic_type not in ['marvell-teralynx']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 sub_port_interfaces/test_show_subinterface.py::test_subinterface_status[port_in_lag]:
   skip:
@@ -5811,7 +5906,11 @@ sub_port_interfaces/test_sub_port_interfaces.py::TestSubPorts::test_tunneling_be
     conditions_logical_operator: or
     conditions:
       - "asic_type in ('cisco', 'cisco-8000')"
+<<<<<<< HEAD
       - "is_multi_asic==True or asic_gen not in ['td2', 'spc1', 'spc2', 'spc3', 'spc4'] and asic_type not in ['marvell-teralynx']"
+=======
+      - "is_multi_asic==True or asic_gen not in ['td2', 'spc1', 'spc2', 'spc3', 'spc4', 'th5', 'q3d', 'q4d'] and asic_type not in ['marvell-teralynx']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 sub_port_interfaces/test_sub_port_interfaces.py::TestSubPorts::test_untagged_packet_not_routed[port_in_lag] :
   skip:
@@ -6032,6 +6131,30 @@ vlan/test_vlan.py::test_vlan_tc7_tagged_qinq_switch_on_outer_tag:
     reason: "Unsupported platform."
     conditions:
       - "asic_type not in ['mellanox', 'cisco-8000', 'marvell-teralynx']"
+<<<<<<< HEAD
+=======
+
+vlan/test_vlan_lifecycle.py::test_vlan_add_tagged_member:
+  skip:
+    reason: "The fanout gold426 runs in vxlan mode and rewrites the VLAN ID of tagged frames from
+             the PTF to 0, so tagged traffic into the DUT never reaches its VLAN."
+    conditions:
+      - "testbed in ['gold119', 'humm323', 'humm324', 'humm325', 'humm330', 'humm334']"
+
+vlan/test_vlan_member_forwarding.py::test_tagged_member_forwarding:
+  skip:
+    reason: "The fanout gold426 runs in vxlan mode and rewrites the VLAN ID of tagged frames from
+             the PTF to 0, so tagged traffic into the DUT never reaches its VLAN."
+    conditions:
+      - "testbed in ['gold119', 'humm323', 'humm324', 'humm325', 'humm330', 'humm334']"
+
+vlan/test_vlan_member_forwarding.py::test_untagged_to_tagged_member_update:
+  skip:
+    reason: "The fanout gold426 runs in vxlan mode and rewrites the VLAN ID of tagged frames from
+             the PTF to 0, so tagged traffic into the DUT never reaches its VLAN."
+    conditions:
+      - "testbed in ['gold119', 'humm323', 'humm324', 'humm325', 'humm330', 'humm334']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 vlan/test_vlan_ping.py:
   skip:
@@ -6146,12 +6269,20 @@ vrf/test_vrf.py::TestVrfWarmReboot::test_vrf_swss_warm_reboot:
     reason: "Dualtor topology doesn't support advanced-reboot"
     conditions:
       - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
+<<<<<<< HEAD
+=======
+      - "asic_gen in ['th5', 'q3d', 'q4d']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 vrf/test_vrf.py::TestVrfWarmReboot::test_vrf_system_warm_reboot:
   skip:
     reason: "Dualtor topology doesn't support advanced-reboot"
     conditions:
       - "topo_name in ['dualtor', 'dualtor-56', 'dualtor-120', 'dualtor-aa', 'dualtor-aa-56', 'dualtor-aa-64-breakout', 'dualtor-aa-72']"
+<<<<<<< HEAD
+=======
+      - "asic_gen in ['th5', 'q3d', 'q4d']"
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 vrf/test_vrf_attr.py:
   skip:
@@ -6166,7 +6297,18 @@ vrf/test_vrf_attr.py::TestVrfAttrSrcMac::test_vrf1_neigh_with_default_router_mac
   skip:
     reason: "RIF MAC taking precedence over VRF MAC / Vrf test are skipped in PR testing."
     conditions:
+<<<<<<< HEAD
       - "asic_type in ['vs']"
+=======
+      - "asic_type in ['vs', 'broadcom']"
+
+vrf/test_vrf_attr.py::TestVrfAttrTTL:
+  skip:
+    reason: "On broadcom, SAI does not implement the VRF ttl_action attribute."
+    conditions:
+      - "asic_type in ['broadcom']"
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
 
 #######################################
 #####           vxlan            #####

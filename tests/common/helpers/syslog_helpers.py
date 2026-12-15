@@ -52,8 +52,26 @@ def _interface_for_ip(host, address):
     pytest.fail("PTF has no interface assigned syslog destination {}".format(address))
 
 
+def _interface_for_ip(host, address):
+    target = ipaddress.ip_address(address)
+    result = host.shell("ip -o -{} addr show".format(target.version))
+    for line in result["stdout_lines"]:
+        fields = line.split()
+        if len(fields) >= 4 and fields[2] in ("inet", "inet6"):
+            if ipaddress.ip_interface(fields[3]).ip == target:
+                return fields[1].split("@", 1)[0]
+    pytest.fail("PTF has no interface assigned syslog destination {}".format(address))
+
+
 @contextmanager
+<<<<<<< HEAD
 def capture_remote_syslog(dut, ptfhost, destination, vrf=None):
+=======
+def capture_remote_syslog(dut, ptfhost, destination, vrf=None, seconds=SYSLOG_CAPTURE_SECONDS, loganalyzer=None):
+    if loganalyzer and dut.hostname in loganalyzer:
+        loganalyzer[dut.hostname].ignore_regex.extend(RELP_RECONNECT_IGNORE_REGEX)
+
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     capture_file = "/tmp/syslog-{}.pcap".format(uuid.uuid4().hex)
     capture_pool = None
     capture_result = None
@@ -89,7 +107,11 @@ def capture_remote_syslog(dut, ptfhost, destination, vrf=None):
         capture_command = (
             "timeout {} tcpdump -i {} -nn -s0 -U -w {} {}"
         ).format(
+<<<<<<< HEAD
             SYSLOG_CAPTURE_SECONDS,
+=======
+            seconds,
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
             shlex.quote(capture_interface),
             shlex.quote(capture_file),
             shlex.quote(
@@ -132,9 +154,17 @@ def capture_remote_syslog(dut, ptfhost, destination, vrf=None):
             del_syslog_server(dut, destination, module_ignore_errors=True)
 
 
+<<<<<<< HEAD
 def read_syslog_payloads(ptfhost, capture_result, capture_file):
     pytest_assert(
         wait_until(SYSLOG_CAPTURE_SECONDS + 5, 1, 0, capture_result.ready),
+=======
+def read_syslog_payloads(ptfhost, capture_result, capture_file, seconds=SYSLOG_CAPTURE_SECONDS):
+    """UDP payloads of a capture_remote_syslog() capture, once it has ended: after `seconds`, or
+    sooner when the caller stopped tcpdump on the PTF."""
+    pytest_assert(
+        wait_until(seconds + 5, 1, 0, capture_result.ready),
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
         "PTF UDP/514 packet capture did not finish",
     )
     capture_status = capture_result.get()

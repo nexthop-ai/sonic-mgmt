@@ -79,6 +79,12 @@ SUPPORTED_STATS: Mapping[str, Mapping[CounterObjectType, Sequence[str]]] = {
         CounterObjectType.INGRESS_PRIORITY_GROUP: _INGRESS_PRIORITY_GROUP_COUNTERS,
         CounterObjectType.BUFFER_POOL: _BUFFER_POOL_COUNTERS,
     },
+<<<<<<< HEAD
+=======
+    # -r0/-r1 are the same NH-4010; EEPROM revision differs per unit.
+    "x86_64-nexthop_4010-r0": _NEXTHOP_4010_STATS,
+    "x86_64-nexthop_4010-r1": _NEXTHOP_4010_STATS,
+>>>>>>> 275098d7c ([sync][master] Sync sonic-mgmt with upstream sonic-mgmt (#5943))
     # The current SN6810_LD SDK does not support these counters yet, add them back once supported:
     #   PORT: IF_IN_UCAST_PKTS, IF_OUT_UCAST_PKTS, IF_OUT_ERRORS
     #   QUEUE: PACKETS, DROPPED_PACKETS
