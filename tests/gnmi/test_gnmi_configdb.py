@@ -13,7 +13,11 @@ from tests.common.plugins.allure_wrapper import allure_step_wrapper as allure
 from tests.common.pygnmi_client import PygnmiClientError, StreamMode, SubscribeMode
 from tests.common.utilities import DEFAULT_VRF_NAME, MGMT_VRF_NAME, wait_until
 
+<<<<<<< HEAD
 from .helper import is_mgmt_vrf_enabled
+=======
+from .helper import is_mgmt_vrf_enabled, open_dut_ssh, run_dut_command, set_mgmt_vrf
+>>>>>>> 1f25f8d97 (NOS-10692: [gnmi] Wait for eth0 to join the mgmt VRF before starting the gNMI server (#5345))
 
 logger = logging.getLogger(__name__)
 allure.logger = logger
@@ -70,7 +74,7 @@ def setup_vrf_configuration(duthosts, rand_one_dut_hostname, vrf_config):
     try:
         if vrf_name == MGMT_VRF_NAME and not mgmt_vrf_enabled:
             duthost.shell("sudo systemctl stop snmpd snmp-subagent", module_ignore_errors=True)
-            duthost.shell('sonic-db-cli CONFIG_DB hset "MGMT_VRF_CONFIG|vrf_global" "mgmtVrfEnabled" "true"')
+            set_mgmt_vrf(duthost, True)
             duthost.shell("sudo systemctl start snmpd snmp-subagent", module_ignore_errors=True)
         if vrf_name is None:
             duthost.shell('sonic-db-cli CONFIG_DB hdel "GNMI|gnmi" vrf')
@@ -85,6 +89,7 @@ def setup_vrf_configuration(duthosts, rand_one_dut_hostname, vrf_config):
             duthost.shell('sonic-db-cli CONFIG_DB hdel "GNMI|gnmi" vrf')
         if vrf_name == MGMT_VRF_NAME and not mgmt_vrf_enabled:
             duthost.shell("sudo systemctl stop snmpd snmp-subagent", module_ignore_errors=True)
+<<<<<<< HEAD
             duthost.shell('sonic-db-cli CONFIG_DB hset "MGMT_VRF_CONFIG|vrf_global" "mgmtVrfEnabled" "false"')
             duthost.shell('sonic-db-cli CONFIG_DB hdel "MGMT_VRF_CONFIG|vrf_global" "mgmtVrfEnabled"')
             # Tests may save while the management VRF is enabled.
@@ -95,6 +100,15 @@ def setup_vrf_configuration(duthosts, rand_one_dut_hostname, vrf_config):
         # These deliberate restarts can exhaust gNMI's three-start/20-minute limit.
         duthost.shell("sudo systemctl reset-failed gnmi")
         duthost.shell("sudo systemctl restart gnmi")
+=======
+            try:
+                set_mgmt_vrf(duthost, False)
+            finally:
+                duthost.shell('sonic-db-cli CONFIG_DB hdel "MGMT_VRF_CONFIG|vrf_global" "mgmtVrfEnabled"')
+                # setup_gnmi_server saves while the management VRF is enabled.
+                duthost.shell("sudo config save -y")
+                duthost.shell("sudo systemctl start snmpd snmp-subagent", module_ignore_errors=True)
+>>>>>>> 1f25f8d97 (NOS-10692: [gnmi] Wait for eth0 to join the mgmt VRF before starting the gNMI server (#5345))
 
 
 def get_first_interface(duthost, excluded_interfaces=[]):

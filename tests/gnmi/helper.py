@@ -5,7 +5,11 @@ import os
 import time
 
 import pytest
+from pytest_ansible.errors import (
+    AnsibleConnectionFailure as PytestAnsibleConnectionFailure,
+)
 
+from ansible.errors import AnsibleConnectionFailure
 from tests.common.helpers.assertions import pytest_assert
 from tests.common.helpers.dut_utils import (
     get_container_processes,
@@ -39,6 +43,29 @@ GNMI_SERVER_START_WAIT_TIME = 15
 def is_mgmt_vrf_enabled(duthost):
     res = duthost.shell('sudo sonic-db-cli CONFIG_DB HGET "MGMT_VRF_CONFIG|vrf_global" "mgmtVrfEnabled"')["stdout"]
     return res == "true"
+
+
+def set_mgmt_vrf(duthost, enable):
+    """Enable or disable the management VRF and wait until eth0 is in or out of it.
+
+    The CLI only writes CONFIG_DB; hostcfgd then restarts interfaces-config, which creates the mgmt VRF device,
+    moves eth0 and drops SSH for a few seconds. The drop can catch the command's own return, and only a command
+    that made the write can cause it, so a lost connection there is left to the eth0 poll while a rejected
+    command still fails. The poll starts after the drop; wait_until treats a connection failure as a false poll.
+    A gNMI server started with --gnmi_vrf mgmt before the device exists keeps running with no TCP listener.
+    """
+    try:
+        duthost.shell("sudo config vrf %s mgmt" % ("add" if enable else "del"))
+    except (AnsibleConnectionFailure, PytestAnsibleConnectionFailure) as e:
+        logger.info("Lost SSH while the management VRF command returned: %s", e)
+
+    def _eth0_in_mgmt_vrf():
+        return "master mgmt " in duthost.shell("ip -o link show dev eth0")["stdout"]
+
+    pytest_assert(
+        wait_until(180, 5, 5, lambda: _eth0_in_mgmt_vrf() == enable),
+        "eth0 did not move %s the management VRF" % ("into" if enable else "out of"),
+    )
 
 
 def apply_cert_config(duthost, vrf_name=None):
